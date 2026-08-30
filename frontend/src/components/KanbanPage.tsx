@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { api, Publicacion, Cliente } from '../services/api';
+import { api, Publicacion, Cliente, TipoContenido, FORMATOS_DISPONIBLES, getFormatosDisponiblesParaUsuario } from '../services/api';
 import DetallePublicacionModal from './DetallePublicacionModal';
 import ContextMenu from './ContextMenu';
 
@@ -44,10 +44,15 @@ const renderPlatformIcon = (plataforma: string) => {
 };
 
 const KanbanPage: React.FC = () => {
+  const usrActual = api.getUsuarioActual();
+  const esEditor = usrActual?.rol === 'EDITOR';
+  const formatosDisponibles = getFormatosDisponiblesParaUsuario(usrActual);
+
   const [publicaciones, setPublicaciones] = useState<Publicacion[]>([]);
   const [activeColTab, setActiveColTab] = useState<'POR_GRABAR' | 'EDICION' | 'TERMINADO' | 'PUBLICADO'>('POR_GRABAR');
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [clienteFiltrado, setClienteFiltrado] = useState<number | 'TODOS'>('TODOS');
+  const [formatoFiltrado, setFormatoFiltrado] = useState<TipoContenido | 'TODOS'>('TODOS');
   const [draggedOverCol, setDraggedOverCol] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -57,6 +62,14 @@ const KanbanPage: React.FC = () => {
     SHORTS: { bg: 'rgba(239, 68, 68, 0.15)', text: '#ef4444', label: 'Shorts' },
     FACEBOOK: { bg: 'rgba(59, 130, 246, 0.15)', text: '#3b82f6', label: 'Facebook' },
     OTRO: { bg: 'rgba(255, 255, 255, 0.08)', text: '#cbd5e1', label: 'Otro' }
+  };
+
+  const formatoColors: Record<string, { bg: string; text: string; label: string; icon: string }> = {
+    REEL: { bg: 'rgba(192, 132, 252, 0.15)', text: '#c084fc', label: 'Reel', icon: '🎬' },
+    VIDEO: { bg: 'rgba(168, 85, 247, 0.15)', text: '#a855f7', label: 'Video', icon: '📹' },
+    FLYER: { bg: 'rgba(56, 189, 248, 0.15)', text: '#38bdf8', label: 'Flyer', icon: '🖼️' },
+    CARRUSEL: { bg: 'rgba(96, 165, 250, 0.15)', text: '#60a5fa', label: 'Carrusel', icon: '📚' },
+    PAGINA_WEB: { bg: 'rgba(251, 191, 36, 0.15)', text: '#fbbf24', label: 'Web', icon: '🌐' },
   };
 
   // Filtros de mes, año y semana
@@ -80,6 +93,10 @@ const KanbanPage: React.FC = () => {
   const [mostrarCrear, setMostrarCrear] = useState(false);
   const [nuevoTitulo, setNuevoTitulo] = useState('');
   const [nuevoClienteId, setNuevoClienteId] = useState<number | ''>('');
+  const [nuevoTipoContenido, setNuevoTipoContenido] = useState<TipoContenido>(() => {
+    const list = getFormatosDisponiblesParaUsuario(api.getUsuarioActual());
+    return list.length > 0 ? list[0].id : 'REEL';
+  });
   const [nuevaFecha, setNuevaFecha] = useState('');
   const [creando, setCreando] = useState(false);
 
@@ -143,6 +160,9 @@ const KanbanPage: React.FC = () => {
     // Filtrar por cliente
     if (clienteFiltrado !== 'TODOS' && pub.clienteId !== clienteFiltrado) return false;
     
+    // Filtrar por formato / tipo de contenido asignado
+    if (formatoFiltrado !== 'TODOS' && pub.tipoContenido !== formatoFiltrado) return false;
+
     // Filtrar por mes y año
     const fecha = new Date(pub.fechaProgramada);
     if (mesFiltrado !== 'TODOS' && fecha.getMonth() !== mesFiltrado) return false;
@@ -179,13 +199,10 @@ const KanbanPage: React.FC = () => {
   const terminadasKpis = publicacionesFiltradas.filter(p => p.estado === 'TERMINADO').length;
   const publicadasKpis = publicacionesFiltradas.filter(p => p.estado === 'PUBLICADO').length;
 
-  const usrActual = api.getUsuarioActual();
-  const esEditor = usrActual?.rol === 'EDITOR';
-
   // Agrupar publicaciones por estado
   const columnas: any = {
     POR_GRABAR: {
-      titulo: 'Por grabar',
+      titulo: 'Pendientes',
       items: publicacionesFiltradas.filter((p) => p.estado === 'POR_GRABAR')
     },
     EDICION: {
@@ -271,7 +288,7 @@ const KanbanPage: React.FC = () => {
     {
       label: 'Cambiar Estado',
       subMenu: [
-        { label: 'Por Grabar', onClick: () => handleCambiarEstado(contextMenu.pub, 'POR_GRABAR') },
+        { label: 'Pendiente', onClick: () => handleCambiarEstado(contextMenu.pub, 'POR_GRABAR') },
         { label: 'En Edición', onClick: () => handleCambiarEstado(contextMenu.pub, 'EDICION') },
         { label: 'Terminado', onClick: () => handleCambiarEstado(contextMenu.pub, 'TERMINADO') },
         ...(!esEditor ? [{ label: 'Publicado', onClick: () => handleCambiarEstado(contextMenu.pub, 'PUBLICADO') }] : [])
@@ -341,10 +358,12 @@ const KanbanPage: React.FC = () => {
       await api.createPublicacion({
         titulo: nuevoTitulo.trim(),
         clienteId: Number(nuevoClienteId),
+        tipoContenido: nuevoTipoContenido,
         fechaProgramada: new Date(nuevaFecha).toISOString(),
         estado: 'POR_GRABAR'
       });
       setNuevoTitulo('');
+      setNuevoTipoContenido('REEL');
       setNuevaFecha('');
       setMostrarCrear(false);
       cargarDatos();
@@ -374,6 +393,26 @@ const KanbanPage: React.FC = () => {
               {clientes.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Filtro por Formato / Rol Asignado */}
+          <div className="filter-select">
+            <select
+              value={formatoFiltrado}
+              onChange={(e) => setFormatoFiltrado(e.target.value as any)}
+              title="Filtrar por tipo de contenido asignado"
+            >
+              {formatosDisponibles.length > 1 && (
+                <option value="TODOS">
+                  {usrActual?.rol === 'ADMIN' ? 'Todos los formatos' : `Todos mis formatos (${formatosDisponibles.map(f => f.label.split(' ')[0]).join(', ')})`}
+                </option>
+              )}
+              {formatosDisponibles.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.icon} {f.label}
                 </option>
               ))}
             </select>
@@ -491,7 +530,7 @@ const KanbanPage: React.FC = () => {
           flexDirection: 'column',
           gap: '4px'
         }}>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Por Grabar</span>
+          <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pendientes</span>
           <span style={{ fontSize: '20px', fontWeight: '800', color: '#f59e0b' }}>{porGrabarKpis}</span>
         </div>
         <div className="kpi-card" style={{
@@ -631,6 +670,25 @@ const KanbanPage: React.FC = () => {
                         >
                           <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap' }}>
                             <span className="kanban-card-tag">{pub.cliente.nombre}</span>
+                            {pub.tipoContenido && formatoColors[pub.tipoContenido] && (
+                              <span
+                                style={{
+                                  fontSize: '9px',
+                                  fontWeight: '800',
+                                  padding: '2px 6px',
+                                  borderRadius: '4px',
+                                  backgroundColor: formatoColors[pub.tipoContenido].bg,
+                                  color: formatoColors[pub.tipoContenido].text,
+                                  border: `1px solid ${formatoColors[pub.tipoContenido].text}33`,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '3px'
+                                }}
+                              >
+                                <span>{formatoColors[pub.tipoContenido].icon}</span>
+                                <span>{formatoColors[pub.tipoContenido].label}</span>
+                              </span>
+                            )}
                             {pub.plataforma && platformColors[pub.plataforma] && (
                               <span
                                 style={{
@@ -660,9 +718,9 @@ const KanbanPage: React.FC = () => {
                                 type="button"
                                 className="kanban-mobile-action-btn tag-por-grabar"
                                 onClick={(e) => { e.stopPropagation(); handleCambiarEstado(pub, 'POR_GRABAR'); }}
-                                title="Mover a Por Grabar"
+                                title="Mover a Pendiente"
                               >
-                                Por Grabar
+                                Pendiente
                               </button>
                             )}
                             {pub.estado !== 'EDICION' && (
@@ -806,6 +864,19 @@ const KanbanPage: React.FC = () => {
                       <option key={c.id} value={c.id}>
                         {c.nombre}
                       </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label>Tipo de Contenido / Formato</label>
+                  <select
+                    value={nuevoTipoContenido}
+                    onChange={(e) => setNuevoTipoContenido(e.target.value as TipoContenido)}
+                    disabled={creando}
+                  >
+                    {formatosDisponibles.map((f) => (
+                      <option key={f.id} value={f.id}>{f.icon} {f.label}</option>
                     ))}
                   </select>
                 </div>

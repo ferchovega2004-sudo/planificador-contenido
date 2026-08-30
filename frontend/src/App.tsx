@@ -6,7 +6,7 @@ import ClientesPage from './components/ClientesPage';
 import UsuariosPage from './components/UsuariosPage';
 import ReportesPage from './components/ReportesPage';
 import PapeleraTab from './components/PapeleraTab';
-import { api, Usuario } from './services/api';
+import { api, Usuario, getEtiquetaRolPersonalizada } from './services/api';
 import logo from './assets/logo.jpg';
 import DashboardPage from './components/DashboardPage';
 
@@ -199,9 +199,7 @@ function App(): React.JSX.Element {
                     display: 'inline-block',
                     boxShadow: '0 0 6px var(--neon-cyan)'
                   }} />
-                  {usuario.rol === 'USER' && 'Operativo'}
-                  {usuario.rol === 'EDITOR' && 'Editor'}
-                  {usuario.rol === 'ACOMPAÑANTE' && 'Acompañante'}
+                  {getEtiquetaRolPersonalizada(usuario)}
                 </>
               )}
             </span>
@@ -492,7 +490,7 @@ function App(): React.JSX.Element {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <span style={{ fontSize: '12.5px', fontWeight: '700', color: '#ffffff' }}>{usuario.nombre}</span>
-                  <span style={{ fontSize: '9px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{usuario.rol}</span>
+                  <span style={{ fontSize: '9px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{getEtiquetaRolPersonalizada(usuario)}</span>
                 </div>
               </div>
 

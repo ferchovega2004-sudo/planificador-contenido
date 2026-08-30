@@ -2313,7 +2313,8 @@ input[type="radio"]:checked::before {
     white-space: nowrap;
   }
 
-  .kanban-mobile-action-btn.tag-por-grabar {
+  .kanban-mobile-action-btn.tag-por-grabar,
+  .kanban-mobile-action-btn.tag-pendiente {
     background-color: rgba(245, 158, 11, 0.1);
     color: #f59e0b;
     border-color: rgba(245, 158, 11, 0.25);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { api, Usuario, Cliente } from '../services/api';
+import { api, Usuario, Cliente, TipoContenido, FORMATOS_DISPONIBLES, PRESETS_TRABAJO } from '../services/api';
 import ConfirmDialog from './ConfirmDialog';
 
 const UsuariosPage: React.FC = () => {
@@ -12,6 +12,9 @@ const UsuariosPage: React.FC = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [rol, setRol] = useState<Usuario['rol']>('USER');
+  const [formatosSeleccionados, setFormatosSeleccionados] = useState<TipoContenido[]>([
+    'REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB'
+  ]);
   const [creando, setCreando] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -28,7 +31,7 @@ const UsuariosPage: React.FC = () => {
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const [usuarioAEliminar, setUsuarioAEliminar] = useState<number | string | null>(null);
 
-  // Estados para marcas asignadas y Acompañante
+  // Estados para marcas asignadas
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [marcasSeleccionadas, setMarcasSeleccionadas] = useState<number[]>([]);
   const [marcasPermitidasMap, setMarcasPermitidasMap] = useState<Record<string, string[]>>({});
@@ -36,7 +39,11 @@ const UsuariosPage: React.FC = () => {
   const [gestionarMarcasSeleccionadas, setGestionarMarcasSeleccionadas] = useState<number[]>([]);
   const [guardandoMarcas, setGuardandoMarcas] = useState(false);
 
-
+  // Estados para gestionar formatos / tipo de trabajo de usuario existente
+  const [gestionarFormatosUser, setGestionarFormatosUser] = useState<Usuario | null>(null);
+  const [editRol, setEditRol] = useState<Usuario['rol']>('USER');
+  const [editFormatos, setEditFormatos] = useState<TipoContenido[]>([]);
+  const [guardandoFormatos, setGuardandoFormatos] = useState(false);
 
   const getPasswordStrength = (pass: string) => {
     if (pass.length < 6) return { label: 'Muy corta', color: '#ef4444' };
@@ -88,10 +95,24 @@ const UsuariosPage: React.FC = () => {
     cargarUsuarios();
   }, []);
 
+  const handleAplicarPresetCreacion = (preset: typeof PRESETS_TRABAJO[0]) => {
+    setFormatosSeleccionados([...preset.formatos]);
+    if (preset.id === 'VIDEO_EDITOR' || preset.id === 'GRAPHIC_DESIGNER') {
+      setRol('EDITOR');
+    } else if (preset.id === 'ACOMPANANTE_DEFAULT') {
+      setRol('ACOMPAÑANTE');
+    }
+  };
+
   const handleCrearUsuario = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!nombre || !username || !password || !rol) {
       setError('Todos los campos son obligatorios');
+      return;
+    }
+
+    if (formatosSeleccionados.length === 0 && rol !== 'ADMIN') {
+      setError('Debes asignar al menos un tipo de contenido/formato de trabajo.');
       return;
     }
 
@@ -100,22 +121,65 @@ const UsuariosPage: React.FC = () => {
     setSuccessMsg(null);
 
     try {
-      const nuevoUsr = await api.registrarUsuario({ nombre, username, password, rol });
+      const nuevoUsr = await api.registrarUsuario({
+        nombre,
+        username,
+        password,
+        rol,
+        formatosPermitidos: formatosSeleccionados
+      });
+
       if (rol !== 'ADMIN' && marcasSeleccionadas.length > 0) {
         await api.asignarMarcasAUsuario(nuevoUsr.id, marcasSeleccionadas);
       }
+
       setNombre('');
       setUsername('');
       setPassword('');
       setRol('USER');
+      setFormatosSeleccionados(['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB']);
       setMarcasSeleccionadas([]);
       setShowPassword(false);
-      setSuccessMsg('Usuario creado exitosamente');
+      setSuccessMsg('Usuario creado y configurado exitosamente');
       cargarUsuarios();
     } catch (err: any) {
       setError(err.message || 'Error al crear usuario');
     } finally {
       setCreando(false);
+    }
+  };
+
+  const handleOpenGestionarFormatos = (usr: Usuario) => {
+    setGestionarFormatosUser(usr);
+    setEditRol(usr.rol);
+    setEditFormatos(usr.formatosPermitidos || ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB']);
+  };
+
+  const handleGuardarFormatos = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!gestionarFormatosUser) return;
+
+    if (editFormatos.length === 0 && editRol !== 'ADMIN') {
+      setError('El usuario debe tener al menos un formato asignado.');
+      return;
+    }
+
+    setGuardandoFormatos(true);
+    setError(null);
+    setSuccessMsg(null);
+
+    try {
+      await api.actualizarUsuario(gestionarFormatosUser.id, {
+        rol: editRol,
+        formatosPermitidos: editFormatos
+      });
+      setSuccessMsg(`Tipo de trabajo y permisos de ${gestionarFormatosUser.nombre} actualizados correctamente.`);
+      setGestionarFormatosUser(null);
+      cargarUsuarios();
+    } catch (err: any) {
+      setError(err.message || 'Error al actualizar formatos del usuario');
+    } finally {
+      setGuardandoFormatos(false);
     }
   };
 
@@ -159,25 +223,25 @@ const UsuariosPage: React.FC = () => {
     try {
       setError(null);
       await api.deleteUsuario(usuarioAEliminar);
-      setSuccessMsg('Usuario enviado a la papelera correctamente');
-      setUsuarioAEliminar(null);
+      setSuccessMsg('Usuario desactivado y enviado a la papelera');
       cargarUsuarios();
     } catch (err: any) {
       setError(err.message || 'Error al eliminar usuario');
+    } finally {
       setUsuarioAEliminar(null);
     }
   };
+
   const handleCambiarPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!cambiarPassUser || !nuevaContrasena) return;
-
     setCambiandoPass(true);
     setError(null);
     setSuccessMsg(null);
 
     try {
       await api.cambiarPassword(cambiarPassUser.id, nuevaContrasena);
-      setSuccessMsg(`Contraseña de ${cambiarPassUser.nombre} actualizada correctamente`);
+      setSuccessMsg(`Contraseña actualizada para ${cambiarPassUser.nombre}`);
       setCambiarPassUser(null);
       setNuevaContrasena('');
       setShowChangePassword(false);
@@ -194,8 +258,8 @@ const UsuariosPage: React.FC = () => {
     <div className="page-container">
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h1 className="page-title">Gestión del Equipo</h1>
-          <p className="page-subtitle">Administra los usuarios y los roles de tu equipo de planificación</p>
+          <h1 className="page-title">Gestión del Equipo y Tipos de Trabajo</h1>
+          <p className="page-subtitle">Configura roles, marcas y los formatos de contenido específicos que cada miembro puede visualizar</p>
         </div>
       </div>
 
@@ -215,7 +279,7 @@ const UsuariosPage: React.FC = () => {
         {/* Lista de Usuarios */}
         <div className="split-main card">
           <h2 className="card-title">
-            Usuarios Activos
+            Integrantes del Equipo ({listToRender.length})
           </h2>
           {loading ? (
             <div className="loading-state">Cargando usuarios...</div>
@@ -227,9 +291,9 @@ const UsuariosPage: React.FC = () => {
             <table className="table">
               <thead>
                 <tr>
-                  <th>Nombre Completo</th>
-                  <th>Nombre de Usuario</th>
-                  <th>Rol / Permiso</th>
+                  <th>Nombre & Perfil</th>
+                  <th>Rol Principal</th>
+                  <th>Formatos / Tipo de Trabajo</th>
                   <th style={{ textAlign: 'right' }}>Acciones</th>
                 </tr>
               </thead>
@@ -237,76 +301,107 @@ const UsuariosPage: React.FC = () => {
                 {listToRender.map((usr) => (
                   <tr key={usr.id}>
                     <td>
-                      <strong>{usr.nombre}</strong>
+                      <div style={{ fontWeight: '700', color: '#ffffff' }}>{usr.nombre}</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>@{usr.username}</div>
                       {usr.rol !== 'ADMIN' && (
-                        <div style={{ fontSize: '11px', color: 'var(--neon-cyan)', marginTop: '4px' }}>
-                          Marcas: {marcasPermitidasMap[usr.id]?.join(', ') || 'Ninguna asignada'}
-                          {usr.rol === 'ACOMPAÑANTE' && (
-                            <span style={{ color: usr.activo === true ? '#10b981' : '#f59e0b', marginLeft: '8px', fontWeight: 'bold' }}>
-                              ({usr.activo === true ? '✍️ Puede Editar' : '👁️ Solo Lectura'})
-                            </span>
+                        <div style={{ fontSize: '10.5px', color: 'var(--neon-cyan)', marginTop: '4px' }}>
+                          🏷️ Marcas: {marcasPermitidasMap[usr.id]?.join(', ') || 'Todas / Ninguna'}
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      <span style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '3px 8px',
+                        borderRadius: '6px',
+                        fontSize: '11px',
+                        fontWeight: '700',
+                        backgroundColor: usr.rol === 'ADMIN' ? 'rgba(236, 72, 153, 0.15)' : 'rgba(56, 189, 248, 0.15)',
+                        color: usr.rol === 'ADMIN' ? 'var(--neon-pink)' : 'var(--neon-cyan)',
+                        border: usr.rol === 'ADMIN' ? '1px solid rgba(236, 72, 153, 0.3)' : '1px solid rgba(56, 189, 248, 0.3)'
+                      }}>
+                        {usr.rol === 'ADMIN' && '👑 Administrador'}
+                        {usr.rol === 'USER' && '📋 Operativo'}
+                        {usr.rol === 'EDITOR' && '🎬 Editor'}
+                        {usr.rol === 'ACOMPAÑANTE' && '🤝 Acompañante'}
+                      </span>
+                    </td>
+                    <td>
+                      {usr.rol === 'ADMIN' ? (
+                        <span style={{ fontSize: '11px', color: 'var(--neon-pink)', fontWeight: '700' }}>
+                          ⭐ Acceso Irrestricto
+                        </span>
+                      ) : (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', maxWidth: '240px' }}>
+                          {(usr.formatosPermitidos || []).map((f) => {
+                            const def = FORMATOS_DISPONIBLES.find(x => x.id === f);
+                            return (
+                              <span
+                                key={f}
+                                style={{
+                                  fontSize: '10px',
+                                  padding: '2px 6px',
+                                  borderRadius: '4px',
+                                  backgroundColor: f === 'PAGINA_WEB' ? 'rgba(251, 191, 36, 0.15)' : (f === 'REEL' || f === 'VIDEO' ? 'rgba(192, 132, 252, 0.15)' : 'rgba(56, 189, 248, 0.15)'),
+                                  color: f === 'PAGINA_WEB' ? '#fbbf24' : (f === 'REEL' || f === 'VIDEO' ? '#c084fc' : '#38bdf8'),
+                                  border: '1px solid rgba(255, 255, 255, 0.08)'
+                                }}
+                              >
+                                {def?.icon} {def?.id}
+                              </span>
+                            );
+                          })}
+                          {(!usr.formatosPermitidos || usr.formatosPermitidos.length === 0) && (
+                            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Sin formatos asignados</span>
                           )}
                         </div>
                       )}
                     </td>
-                    <td>@{usr.username}</td>
-                    <td>
-                      <span className={`badge ${
-                        usr.rol === 'ADMIN' 
-                          ? 'badge-admin' 
-                          : usr.rol === 'EDITOR'
-                          ? 'badge-pending'
-                          : usr.rol === 'ACOMPAÑANTE'
-                          ? 'badge-ready'
-                          : 'badge-user'
-                      }`}>
-                        {usr.rol === 'ADMIN' && 'Administrador'}
-                        {usr.rol === 'USER' && 'Usuario Operativo'}
-                        {usr.rol === 'EDITOR' && 'Editor (Kanban)'}
-                        {usr.rol === 'ACOMPAÑANTE' && 'Acompañante'}
-                      </span>
-                    </td>
                     <td style={{ textAlign: 'right' }}>
-                      {usr.rol === 'ACOMPAÑANTE' && (
+                      <div style={{ display: 'inline-flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                        {usr.rol !== 'ADMIN' && (
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            style={{ fontSize: '11px', padding: '4px 8px' }}
+                            onClick={() => handleOpenGestionarFormatos(usr)}
+                            title="Configurar qué formatos de contenido puede ver este usuario"
+                          >
+                            🛠️ Formatos
+                          </button>
+                        )}
+                        {usr.rol !== 'ADMIN' && (
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            style={{ fontSize: '11px', padding: '4px 8px' }}
+                            onClick={() => handleGestionarMarcasClick(usr)}
+                            title="Gestionar acceso a marcas específicas"
+                          >
+                            🏷️ Marcas
+                          </button>
+                        )}
                         <button
-                          onClick={async () => {
-                            try {
-                              const nuevoEstado = !usr.activo;
-                              await api.toggleAccesoUsuario(usr.id, nuevoEstado);
-                              setSuccessMsg(`Permiso de edición de ${usr.nombre} ${nuevoEstado ? 'habilitado' : 'deshabilitado'}`);
-                              cargarUsuarios();
-                            } catch (err: any) {
-                              setError(err.message || 'Error al cambiar permiso');
-                            }
-                          }}
-                          className={`btn-action ${usr.activo === true ? 'btn-secondary' : 'btn-primary'}`}
-                          style={{ marginRight: '8px', fontSize: '11px', border: usr.activo === true ? '1px solid rgba(245, 158, 11, 0.4)' : '1px solid rgba(192, 132, 252, 0.4)' }}
+                          type="button"
+                          className="btn-secondary"
+                          style={{ fontSize: '11px', padding: '4px 8px' }}
+                          onClick={() => setCambiarPassUser(usr)}
+                          title="Cambiar contraseña"
                         >
-                          {usr.activo === true ? '🔒 Restringir a Solo Lectura' : '🔓 Permitir Edición'}
+                          🔑 Clave
                         </button>
-                      )}
-                      {usr.rol !== 'ADMIN' && (
                         <button
-                          onClick={() => handleGestionarMarcasClick(usr)}
-                          className="btn-action btn-secondary"
-                          style={{ marginRight: '8px', color: 'var(--neon-cyan)', borderColor: 'rgba(192, 132, 252, 0.4)' }}
+                          type="button"
+                          className="btn-secondary"
+                          style={{ fontSize: '11px', padding: '4px 8px', color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.3)' }}
+                          onClick={() => handleEliminarClick(usr.id)}
+                          title="Desactivar usuario"
                         >
-                          Asignar Marcas
+                          🗑️
                         </button>
-                      )}
-                      <button
-                        onClick={() => setCambiarPassUser(usr)}
-                        className="btn-action btn-secondary"
-                        style={{ marginRight: '8px' }}
-                      >
-                        Cambiar Contraseña
-                      </button>
-                      <button
-                        onClick={() => handleEliminarClick(usr.id)}
-                        className="btn-action btn-danger"
-                      >
-                        Eliminar
-                      </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -315,9 +410,10 @@ const UsuariosPage: React.FC = () => {
           )}
         </div>
 
-        {/* Formulario de Creación */}
-        <div className="split-sidebar card">
-          <h2 className="card-title">Nuevo Integrante</h2>
+        {/* Formulario de Creación con Presets y Asignación de Formatos */}
+        <div className="split-side card">
+          <h2 className="card-title">Registrar Nuevo Integrante</h2>
+          
           <form onSubmit={handleCrearUsuario} className="form">
             <div className="form-group">
               <label>Nombre Completo</label>
@@ -325,26 +421,26 @@ const UsuariosPage: React.FC = () => {
                 type="text"
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
-                placeholder="Ej: Juan Pérez"
+                placeholder="Ej. Carlos Mendoza"
                 required
                 disabled={creando}
               />
             </div>
-            
+
             <div className="form-group">
               <label>Nombre de Usuario (Login)</label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Ej: juan.perez"
+                placeholder="Ej. carlos.mendoza"
                 required
                 disabled={creando}
               />
             </div>
-            
+
             <div className="form-group">
-              <label>Contraseña</label>
+              <label>Contraseña Inicial</label>
               <div style={{ position: 'relative' }}>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -383,25 +479,89 @@ const UsuariosPage: React.FC = () => {
               )}
             </div>
 
-             <div className="form-group">
-              <label>Rol asignado</label>
+            <div className="form-group">
+              <label>Rol Base</label>
               <select
                 value={rol}
-                onChange={(e) => setRol(e.target.value as any)}
+                onChange={(e) => {
+                  const nuevoRol = e.target.value as any;
+                  setRol(nuevoRol);
+                  if (nuevoRol === 'ACOMPAÑANTE') {
+                    setFormatosSeleccionados(['REEL', 'VIDEO', 'FLYER', 'CARRUSEL']);
+                  } else if (nuevoRol === 'EDITOR') {
+                    setFormatosSeleccionados(['REEL', 'VIDEO']);
+                  } else if (nuevoRol === 'ADMIN' || nuevoRol === 'USER') {
+                    setFormatosSeleccionados(['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB']);
+                  }
+                }}
                 disabled={creando}
               >
-                <option value="USER">Operativo (Lectura/edición de publicaciones)</option>
-                <option value="ADMIN">Administrador (Control total del sistema)</option>
-                <option value="EDITOR">Editor (Acceso exclusivo a Flujo Kanban)</option>
-                <option value="ACOMPAÑANTE">Acompañante (Acceso exclusivo a Calendario de Marcas seleccionadas)</option>
+                <option value="USER">📋 Operativo / Planner (Gestión general)</option>
+                <option value="EDITOR">🎬 Editor / Producción (Visualización y edición de contenido)</option>
+                <option value="ACOMPAÑANTE">🤝 Acompañante de Marca (Solo consulta de marcas)</option>
+                <option value="ADMIN">👑 Administrador (Acceso total al sistema)</option>
               </select>
             </div>
 
             {rol !== 'ADMIN' && (
-              <div className="form-group" style={{ marginTop: '10px', marginBottom: '14px' }}>
-                <label>Marcas Asignadas</label>
+              <div className="form-group" style={{ marginTop: '8px' }}>
+                <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>Tipo de Trabajo / Formatos Asignados</span>
+                  <span style={{ fontSize: '10px', color: 'var(--neon-cyan)' }}>Selección granular</span>
+                </label>
+
+                {/* Presets Rápidos */}
+                <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                  {PRESETS_TRABAJO.map((pr) => (
+                    <button
+                      key={pr.id}
+                      type="button"
+                      onClick={() => handleAplicarPresetCreacion(pr)}
+                      className="btn-secondary"
+                      style={{ fontSize: '10px', padding: '3px 7px', borderRadius: '4px' }}
+                      title={pr.descripcion}
+                    >
+                      {pr.icon} {pr.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Matriz de Checkboxes por Formato */}
                 <div style={{
-                  maxHeight: '140px',
+                  border: '1px solid #3b232c',
+                  padding: '8px',
+                  borderRadius: '8px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '6px',
+                  backgroundColor: '#160e11'
+                }}>
+                  {FORMATOS_DISPONIBLES.map((f) => (
+                    <label key={f.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', cursor: 'pointer', color: '#cbd5e1' }}>
+                      <input
+                        type="checkbox"
+                        checked={formatosSeleccionados.includes(f.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setFormatosSeleccionados([...formatosSeleccionados, f.id]);
+                          } else {
+                            setFormatosSeleccionados(formatosSeleccionados.filter(x => x !== f.id));
+                          }
+                        }}
+                      />
+                      <span>{f.icon} <strong>{f.label}</strong></span>
+                      <span style={{ fontSize: '10px', color: 'var(--text-muted)', marginLeft: 'auto' }}>{f.categoria}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {rol !== 'ADMIN' && (
+              <div className="form-group" style={{ marginTop: '10px', marginBottom: '14px' }}>
+                <label>Marcas Asignadas (Opcional)</label>
+                <div style={{
+                  maxHeight: '120px',
                   overflowY: 'auto',
                   border: '1px solid #3b232c',
                   padding: '8px',
@@ -431,18 +591,126 @@ const UsuariosPage: React.FC = () => {
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>No hay marcas registradas.</span>
                   )}
                 </div>
-                <span style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                  Solo verá las marcas seleccionadas. Si no selecciona ninguna, no tendrá acceso a contenido.
-                </span>
               </div>
             )}
 
-            <button type="submit" className="btn-primary" style={{ width: '100%' }} disabled={creando}>
-              {creando ? 'Creando...' : 'Crear Usuario'}
+            <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: '10px' }} disabled={creando}>
+              {creando ? 'Registrando...' : 'Crear y Configurar Usuario'}
             </button>
           </form>
         </div>
       </div>
+
+      {/* Modal: Editar Tipo de Trabajo y Formatos de Usuario Existente */}
+      {gestionarFormatosUser && (
+        <div className="modal-backdrop">
+          <div className="modal-content" style={{ maxWidth: '440px' }}>
+            <div className="modal-header">
+              <h3>🛠️ Editar Tipo de Trabajo / Formatos</h3>
+              <button className="close-btn" onClick={() => setGestionarFormatosUser(null)}>&times;</button>
+            </div>
+            
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 16px' }}>
+              Configura qué publicaciones y formatos puede visualizar y gestionar <strong>{gestionarFormatosUser.nombre}</strong>.
+            </p>
+
+            <form onSubmit={handleGuardarFormatos} className="form">
+              <div className="form-group">
+                <label>Rol del Usuario</label>
+                <select
+                  value={editRol}
+                  onChange={(e) => {
+                    const nuevoRol = e.target.value as any;
+                    setEditRol(nuevoRol);
+                    if (nuevoRol === 'ACOMPAÑANTE') {
+                      setEditFormatos(['REEL', 'VIDEO', 'FLYER', 'CARRUSEL']);
+                    } else if (nuevoRol === 'EDITOR') {
+                      setEditFormatos(['REEL', 'VIDEO']);
+                    } else if (nuevoRol === 'ADMIN' || nuevoRol === 'USER') {
+                      setEditFormatos(['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB']);
+                    }
+                  }}
+                  disabled={guardandoFormatos}
+                >
+                  <option value="USER">📋 Operativo / Planner</option>
+                  <option value="EDITOR">🎬 Editor / Producción</option>
+                  <option value="ACOMPAÑANTE">🤝 Acompañante de Marca</option>
+                  <option value="ADMIN">👑 Administrador</option>
+                </select>
+              </div>
+
+              {editRol !== 'ADMIN' && (
+                <div className="form-group">
+                  <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span>Formatos de Contenido Permitidos</span>
+                  </label>
+
+                  {/* Presets Rápidos */}
+                  <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                    {PRESETS_TRABAJO.map((pr) => (
+                      <button
+                        key={pr.id}
+                        type="button"
+                        onClick={() => {
+                          setEditFormatos([...pr.formatos]);
+                          if (pr.id === 'VIDEO_EDITOR' || pr.id === 'GRAPHIC_DESIGNER') setEditRol('EDITOR');
+                          else if (pr.id === 'ACOMPANANTE_DEFAULT') setEditRol('ACOMPAÑANTE');
+                        }}
+                        className="btn-secondary"
+                        style={{ fontSize: '10px', padding: '3px 7px', borderRadius: '4px' }}
+                      >
+                        {pr.icon} {pr.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div style={{
+                    border: '1px solid #3b232c',
+                    padding: '8px',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                    backgroundColor: '#160e11'
+                  }}>
+                    {FORMATOS_DISPONIBLES.map((f) => (
+                      <label key={f.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', cursor: 'pointer', color: '#cbd5e1' }}>
+                        <input
+                          type="checkbox"
+                          checked={editFormatos.includes(f.id)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setEditFormatos([...editFormatos, f.id]);
+                            } else {
+                              setEditFormatos(editFormatos.filter(x => x !== f.id));
+                            }
+                          }}
+                        />
+                        <span>{f.icon} <strong>{f.label}</strong></span>
+                        <span style={{ fontSize: '10px', color: 'var(--text-muted)', marginLeft: 'auto' }}>{f.categoria}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="modal-footer" style={{ marginTop: '20px' }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setGestionarFormatosUser(null)}
+                  disabled={guardandoFormatos}
+                >
+                  Cancelar
+                </button>
+                <button type="submit" className="btn-primary" disabled={guardandoFormatos}>
+                  {guardandoFormatos ? 'Guardando...' : 'Guardar Cambios'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Modal Cambiar Contraseña */}
       {cambiarPassUser && (
@@ -535,6 +803,7 @@ const UsuariosPage: React.FC = () => {
         variant="danger"
       />
 
+      {/* Modal: Gestionar Marcas */}
       {gestionarMarcasUser && (
         <div className="modal-backdrop">
           <div className="modal-content" style={{ maxWidth: '400px' }}>

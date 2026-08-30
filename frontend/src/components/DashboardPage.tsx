@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { api, Publicacion, Cliente } from '../services/api';
+import { api, Publicacion, Cliente, TipoContenido, getFormatosDisponiblesParaUsuario } from '../services/api';
 
 const DashboardPage: React.FC = () => {
+  const usrActual = api.getUsuarioActual();
+  const formatosDisponibles = getFormatosDisponiblesParaUsuario(usrActual);
+
   const [publicaciones, setPublicaciones] = useState<Publicacion[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [formatoFiltrado, setFormatoFiltrado] = useState<TipoContenido | 'TODOS'>('TODOS');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,12 +81,17 @@ const DashboardPage: React.FC = () => {
     );
   }
 
-  // 1. Cálculos de Estados
-  const total = publicaciones.length;
-  const porGrabar = publicaciones.filter(p => p.estado === 'POR_GRABAR').length;
-  const edicion = publicaciones.filter(p => p.estado === 'EDICION').length;
-  const terminado = publicaciones.filter(p => p.estado === 'TERMINADO').length;
-  const publicado = publicaciones.filter(p => p.estado === 'PUBLICADO').length;
+  // 1. Filtrado y Cálculos de Estados
+  const publicacionesFiltradas = publicaciones.filter(p => {
+    if (formatoFiltrado !== 'TODOS' && p.tipoContenido !== formatoFiltrado) return false;
+    return true;
+  });
+
+  const total = publicacionesFiltradas.length;
+  const porGrabar = publicacionesFiltradas.filter(p => p.estado === 'POR_GRABAR').length;
+  const edicion = publicacionesFiltradas.filter(p => p.estado === 'EDICION').length;
+  const terminado = publicacionesFiltradas.filter(p => p.estado === 'TERMINADO').length;
+  const publicado = publicacionesFiltradas.filter(p => p.estado === 'PUBLICADO').length;
 
   // Porcentajes de avance
   const pctCompletado = total > 0 ? Math.round(((terminado + publicado) / total) * 100) : 0;
@@ -96,7 +105,7 @@ const DashboardPage: React.FC = () => {
     OTRO: { label: 'Otros/Web', count: 0, color: '#10b981', bg: 'rgba(16, 185, 129, 0.1)' }
   };
 
-  publicaciones.forEach(p => {
+  publicacionesFiltradas.forEach(p => {
     const plat = p.plataforma || 'OTRO';
     if (plataformasMap[plat]) {
       plataformasMap[plat].count++;
@@ -105,9 +114,25 @@ const DashboardPage: React.FC = () => {
     }
   });
 
+  // 2.1 Distribución por Tipo de Contenido / Formato
+  const formatosMap: Record<string, { label: string; count: number; color: string; icon: string }> = {
+    REEL: { label: 'Reels (Vertical)', count: 0, color: '#c084fc', icon: '🎬' },
+    VIDEO: { label: 'Videos Largos', count: 0, color: '#a855f7', icon: '📹' },
+    FLYER: { label: 'Flyers / Posts', count: 0, color: '#38bdf8', icon: '🖼️' },
+    CARRUSEL: { label: 'Carruseles', count: 0, color: '#60a5fa', icon: '📚' },
+    PAGINA_WEB: { label: 'Páginas Web', count: 0, color: '#fbbf24', icon: '🌐' }
+  };
+
+  publicacionesFiltradas.forEach(p => {
+    const f = p.tipoContenido || 'REEL';
+    if (formatosMap[f]) {
+      formatosMap[f].count++;
+    }
+  });
+
   // 3. Distribución por Cliente (Top Marcas)
   const marcasStats = clientes.map(c => {
-    const postsMarca = publicaciones.filter(p => p.clienteId === c.id);
+    const postsMarca = publicacionesFiltradas.filter(p => p.clienteId === c.id);
     const postsPendientes = postsMarca.filter(p => p.estado !== 'PUBLICADO').length;
     return {
       nombre: c.nombre,
@@ -124,7 +149,7 @@ const DashboardPage: React.FC = () => {
   const limite = new Date(ahora);
   limite.setDate(limite.getDate() + 7);
 
-  const proximasEntregas = publicaciones
+  const proximasEntregas = publicacionesFiltradas
     .filter(p => {
       if (p.estado === 'PUBLICADO' || !p.fechaEntrega) return false;
       const fEntrega = new Date(p.fechaEntrega);
@@ -150,7 +175,9 @@ const DashboardPage: React.FC = () => {
         alignItems: 'center',
         marginBottom: '26px',
         borderBottom: '1px solid rgba(192, 132, 252, 0.1)',
-        paddingBottom: '16px'
+        paddingBottom: '16px',
+        flexWrap: 'wrap',
+        gap: '16px'
       }}>
         <div>
           <h1 style={{
@@ -170,30 +197,52 @@ const DashboardPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Telemetría rápida */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          background: 'rgba(192, 132, 252, 0.05)',
-          border: '1px solid rgba(192, 132, 252, 0.15)',
-          padding: '6px 12px',
-          borderRadius: '8px',
-          fontSize: '11px',
-          fontWeight: '700',
-          color: 'var(--neon-cyan)',
-          textTransform: 'uppercase',
-          letterSpacing: '0.8px'
-        }}>
-          <span style={{
-            width: '6px',
-            height: '6px',
-            borderRadius: '50%',
-            backgroundColor: 'var(--neon-cyan)',
-            boxShadow: '0 0 6px var(--neon-cyan)',
-            animation: 'pulse 1.5s infinite'
-          }} />
-          Enlace Estable
+        {/* Acciones de Encabezado y Telemetría */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          {/* Filtro por Formato / Rol Asignado */}
+          <div className="filter-select" style={{ minWidth: '180px' }}>
+            <select
+              value={formatoFiltrado}
+              onChange={(e) => setFormatoFiltrado(e.target.value as any)}
+              title="Filtrar por tipo de contenido asignado"
+            >
+              {formatosDisponibles.length > 1 && (
+                <option value="TODOS">
+                  {usrActual?.rol === 'ADMIN' ? 'Todos los formatos' : `Todos mis formatos (${formatosDisponibles.map(f => f.label.split(' ')[0]).join(', ')})`}
+                </option>
+              )}
+              {formatosDisponibles.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.icon} {f.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            background: 'rgba(192, 132, 252, 0.05)',
+            border: '1px solid rgba(192, 132, 252, 0.15)',
+            padding: '6px 12px',
+            borderRadius: '8px',
+            fontSize: '11px',
+            fontWeight: '700',
+            color: 'var(--neon-cyan)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.8px'
+          }}>
+            <span style={{
+              width: '6px',
+              height: '6px',
+              borderRadius: '50%',
+              backgroundColor: 'var(--neon-cyan)',
+              boxShadow: '0 0 6px var(--neon-cyan)',
+              animation: 'pulse 1.5s infinite'
+            }} />
+            Enlace Estable
+          </div>
         </div>
       </div>
 
@@ -217,27 +266,27 @@ const DashboardPage: React.FC = () => {
           <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>Planificados</div>
           <div style={{ fontSize: '32px', fontWeight: '800', color: '#ffffff', marginTop: '8px', fontFamily: 'Orbitron, sans-serif' }}>{total}</div>
           <div style={{ fontSize: '11px', color: 'var(--neon-cyan)', marginTop: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span>📊 Total histórico del mes</span>
+            <span>📊 Total según filtro actual</span>
           </div>
           <div style={{ position: 'absolute', right: '-10px', bottom: '-15px', fontSize: '70px', opacity: 0.03, fontWeight: '800' }}>Σ</div>
         </div>
 
-        {/* Por Grabar */}
+        {/* Pendientes */}
         <div className="metric-card" style={{
           background: 'var(--surface-card)',
           border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderLeft: '4px solid #c084fc',
+          borderLeft: '4px solid #f59e0b',
           borderRadius: '12px',
           padding: '20px',
           position: 'relative',
           overflow: 'hidden'
         }}>
-          <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>Por Grabar</div>
+          <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>Pendientes</div>
           <div style={{ fontSize: '32px', fontWeight: '800', color: '#ffffff', marginTop: '8px', fontFamily: 'Orbitron, sans-serif' }}>{porGrabar}</div>
-          <div style={{ fontSize: '11px', color: '#c084fc', marginTop: '8px' }}>
+          <div style={{ fontSize: '11px', color: '#f59e0b', marginTop: '8px' }}>
             {total > 0 ? Math.round((porGrabar / total) * 100) : 0}% del contenido planificado
           </div>
-          <div style={{ position: 'absolute', right: '-5px', bottom: '-10px', fontSize: '60px', opacity: 0.03 }}>🎥</div>
+          <div style={{ position: 'absolute', right: '-5px', bottom: '-10px', fontSize: '60px', opacity: 0.03 }}>⏳</div>
         </div>
 
         {/* En Edición */}
@@ -396,7 +445,7 @@ const DashboardPage: React.FC = () => {
             {(() => {
               const maxCount = Math.max(porGrabar, edicion, terminado, publicado, 1);
               const states = [
-                { label: 'Por grabar', count: porGrabar, color: '#c084fc' },
+                { label: 'Pendiente', count: porGrabar, color: '#f59e0b' },
                 { label: 'En edición', count: edicion, color: '#6366f1' },
                 { label: 'Terminado', count: terminado, color: '#10b981' },
                 { label: 'Publicado', count: publicado, color: '#22d3ee' }
@@ -439,6 +488,48 @@ const DashboardPage: React.FC = () => {
                 );
               });
             })()}
+          </div>
+        </div>
+
+        {/* Gráfico 3: Distribución por Formato / Tipo de Trabajo */}
+        <div className="chart-card" style={{
+          background: 'var(--surface-card)',
+          border: '1px solid rgba(255, 255, 255, 0.06)',
+          borderRadius: '16px',
+          padding: '24px',
+          display: 'flex',
+          flexDirection: 'column'
+        }}>
+          <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: '800', color: '#ffffff', letterSpacing: '0.5px' }}>
+            Tipos de Trabajo / Formatos
+          </h3>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', justifyContent: 'center', flexGrow: 1 }}>
+            {Object.entries(formatosMap).map(([key, fData]) => {
+              const pct = total > 0 ? Math.round((fData.count / total) * 100) : 0;
+              return (
+                <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11.5px' }}>
+                    <span style={{ color: '#ffffff', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span>{fData.icon}</span> {fData.label}
+                    </span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                      <strong style={{ color: fData.color, fontFamily: 'Orbitron, sans-serif' }}>{fData.count}</strong> ({pct}%)
+                    </span>
+                  </div>
+                  <div style={{ width: '100%', height: '5px', background: 'rgba(255,255,255,0.03)', borderRadius: '3px', overflow: 'hidden' }}>
+                    <div style={{
+                      width: `${pct}%`,
+                      height: '100%',
+                      background: fData.color,
+                      borderRadius: '3px',
+                      boxShadow: `0 0 6px ${fData.color}40`,
+                      transition: 'width 0.8s ease'
+                    }} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

@@ -1,10 +1,15 @@
 import { supabase, crearClienteRegistro } from './supabaseClient';
 
+export type RolUsuario = 'ADMIN' | 'USER' | 'EDITOR' | 'ACOMPAÑANTE';
+
+export type TipoContenido = 'REEL' | 'VIDEO' | 'FLYER' | 'CARRUSEL' | 'PAGINA_WEB';
+
 export interface Usuario {
   id: number | string;
   username: string;
   nombre: string;
-  rol: 'ADMIN' | 'USER' | 'EDITOR' | 'ACOMPAÑANTE';
+  rol: RolUsuario;
+  formatosPermitidos?: TipoContenido[];
   activo?: boolean;
   createdAt?: string;
 }
@@ -24,6 +29,7 @@ export interface Publicacion {
     nombre: string;
   };
   titulo: string;
+  tipoContenido: TipoContenido;
   fechaProgramada: string;
   fechaEntrega?: string | null;
   fechaPublicacion?: string | null;
@@ -38,6 +44,88 @@ export interface Publicacion {
   miniaturaUrl?: string | null;
   createdAt?: string;
 }
+
+export const FORMATOS_DISPONIBLES: { id: TipoContenido; label: string; icon: string; categoria: string }[] = [
+  { id: 'REEL', label: 'Reel (Vertical)', icon: '🎬', categoria: 'Audiovisual' },
+  { id: 'VIDEO', label: 'Video (Largo / YouTube)', icon: '📹', categoria: 'Audiovisual' },
+  { id: 'FLYER', label: 'Flyer / Post Estático', icon: '🖼️', categoria: 'Gráfico' },
+  { id: 'CARRUSEL', label: 'Carrusel de Imágenes', icon: '📚', categoria: 'Gráfico' },
+  { id: 'PAGINA_WEB', label: 'Página Web / Landing', icon: '🌐', categoria: 'Desarrollo Web' },
+];
+
+export const PRESETS_TRABAJO: { id: string; label: string; formatos: TipoContenido[]; icon: string; descripcion: string }[] = [
+  {
+    id: 'VIDEO_EDITOR',
+    label: 'Editor de Video',
+    icon: '🎥',
+    formatos: ['REEL', 'VIDEO'],
+    descripcion: 'Solo visualiza y gestiona Reels y Videos largos.'
+  },
+  {
+    id: 'GRAPHIC_DESIGNER',
+    label: 'Editor Gráfico / Diseñador',
+    icon: '🎨',
+    formatos: ['FLYER', 'CARRUSEL'],
+    descripcion: 'Solo visualiza y gestiona Flyers y Carruseles.'
+  },
+  {
+    id: 'ACOMPANANTE_DEFAULT',
+    label: 'Acompañante de Marca',
+    icon: '🤝',
+    formatos: ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL'],
+    descripcion: 'Visualiza todo el contenido de sus marcas excepto Páginas Web.'
+  },
+  {
+    id: 'ALL_ACCESS',
+    label: 'Acceso Total / Completo',
+    icon: '⭐',
+    formatos: ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB'],
+    descripcion: 'Acceso irrestricto a todos los formatos y tipos de trabajo.'
+  }
+];
+
+export const getFormatosPermitidosParaUsuario = (usr?: Usuario | null): TipoContenido[] => {
+  if (!usr) return ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB'];
+  if (usr.rol === 'ADMIN') return ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB'];
+  
+  if (usr.formatosPermitidos && usr.formatosPermitidos.length > 0) {
+    return usr.formatosPermitidos;
+  }
+  
+  // Fallbacks según rol
+  if (usr.rol === 'EDITOR') {
+    return ['REEL', 'VIDEO'];
+  }
+  if (usr.rol === 'ACOMPAÑANTE') {
+    return ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL'];
+  }
+  return ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB'];
+};
+
+export const getFormatosDisponiblesParaUsuario = (usr?: Usuario | null) => {
+  const permitidos = getFormatosPermitidosParaUsuario(usr);
+  return FORMATOS_DISPONIBLES.filter(f => permitidos.includes(f.id));
+};
+
+export const getEtiquetaRolPersonalizada = (usr?: Usuario | null): string => {
+  if (!usr) return 'Usuario';
+  if (usr.rol === 'ADMIN') return 'Administrador';
+  if (usr.rol === 'ACOMPAÑANTE') return 'Acompañante de Marca';
+  
+  const permitidos = getFormatosPermitidosParaUsuario(usr);
+  const esSoloAudiovisual = permitidos.every(f => f === 'REEL' || f === 'VIDEO') && permitidos.length > 0;
+  const esSoloGrafico = permitidos.every(f => f === 'FLYER' || f === 'CARRUSEL') && permitidos.length > 0;
+  
+  if (usr.rol === 'EDITOR') {
+    if (esSoloGrafico) return 'Editor Gráfico';
+    if (esSoloAudiovisual) return 'Editor de Video';
+    return 'Editor de Contenido';
+  }
+  
+  if (esSoloGrafico) return 'Diseñador Gráfico';
+  if (esSoloAudiovisual) return 'Editor de Video';
+  return 'Operativo';
+};
 
 export const api = {
   // 1. Autenticación & Usuarios
@@ -81,11 +169,25 @@ export const api = {
       console.warn('Error al obtener perfil extendido:', profileError.message);
     }
 
+    let formatosPermitidos: TipoContenido[] = profile?.formatosPermitidos || [];
+    if (!formatosPermitidos || formatosPermitidos.length === 0) {
+      if (profile?.rol === 'ADMIN' || profile?.rol === 'USER') {
+        formatosPermitidos = ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB'];
+      } else if (profile?.rol === 'ACOMPAÑANTE') {
+        formatosPermitidos = ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL'];
+      } else if (profile?.rol === 'EDITOR') {
+        formatosPermitidos = ['REEL', 'VIDEO'];
+      } else {
+        formatosPermitidos = ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB'];
+      }
+    }
+
     const usuario: Usuario = {
       id: data.user.id,
       username: profile?.username || data.user.email || username,
       nombre: profile?.nombre || 'Miembro del Equipo',
       rol: (profile?.rol as any) || 'USER',
+      formatosPermitidos,
       activo: profile?.activo === true,
     };
 
@@ -124,6 +226,11 @@ export const api = {
     // Usar cliente sin persistencia de sesión para evitar que el Administrador sea deslogueado
     const registroClient = crearClienteRegistro();
     
+    // Formatos por defecto si no vienen especificados
+    const formatos = data.formatosPermitidos && data.formatosPermitidos.length > 0
+      ? data.formatosPermitidos
+      : (data.rol === 'EDITOR' ? ['REEL', 'VIDEO'] : (data.rol === 'ACOMPAÑANTE' ? ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL'] : ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB']));
+
     // Crear el usuario en Supabase Auth
     const { data: signUpData, error } = await registroClient.auth.signUp({
       email,
@@ -132,7 +239,7 @@ export const api = {
         data: {
           nombre: data.nombre,
           rol: data.rol,
-          username: data.username, // Guardar el nombre de usuario original
+          username: data.username,
         },
       },
     });
@@ -145,11 +252,21 @@ export const api = {
       throw new Error('No se pudo crear el usuario.');
     }
 
+    // Asegurar que el registro en public.usuarios guarde los formatos asignados
+    await supabase
+      .from('usuarios')
+      .update({
+        formatosPermitidos: formatos,
+        updatedAt: new Date().toISOString()
+      })
+      .eq('id', signUpData.user.id);
+
     return {
       id: signUpData.user.id,
       username: data.username,
       nombre: data.nombre,
       rol: data.rol,
+      formatosPermitidos: formatos as TipoContenido[],
     };
   },
 
@@ -157,24 +274,76 @@ export const api = {
     const { data, error } = await supabase
       .from('usuarios')
       .select('*')
-      .is('deletedAt', null);
+      .is('deletedAt', null)
+      .order('nombre', { ascending: true });
 
     if (error) {
       throw new Error(error.message || 'Error al obtener usuarios');
     }
 
-    return (data || []).map((u: any) => ({
-      id: u.id,
-      username: u.username,
-      nombre: u.nombre,
-      rol: u.rol,
-      activo: u.activo === true,
-      createdAt: u.createdAt,
-    }));
+    return (data || []).map((u: any) => {
+      let formatos = u.formatosPermitidos;
+      if (!formatos || formatos.length === 0) {
+        if (u.rol === 'EDITOR') formatos = ['REEL', 'VIDEO'];
+        else if (u.rol === 'ACOMPAÑANTE') formatos = ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL'];
+        else formatos = ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB'];
+      }
+      return {
+        id: u.id,
+        username: u.username,
+        nombre: u.nombre,
+        rol: u.rol,
+        formatosPermitidos: formatos,
+        activo: u.activo === true,
+        createdAt: u.createdAt,
+      };
+    });
+  },
+
+  async actualizarUsuario(
+    id: number | string,
+    data: {
+      nombre?: string;
+      username?: string;
+      rol?: RolUsuario;
+      formatosPermitidos?: TipoContenido[];
+      activo?: boolean;
+    }
+  ): Promise<void> {
+    const payload: any = {
+      updatedAt: new Date().toISOString(),
+    };
+    if (data.nombre !== undefined) payload.nombre = data.nombre;
+    if (data.username !== undefined) payload.username = data.username;
+    if (data.rol !== undefined) payload.rol = data.rol;
+    if (data.formatosPermitidos !== undefined) payload.formatosPermitidos = data.formatosPermitidos;
+    if (data.activo !== undefined) payload.activo = data.activo;
+
+    const { error } = await supabase
+      .from('usuarios')
+      .update(payload)
+      .eq('id', id);
+
+    if (error) {
+      throw new Error(error.message || 'Error al actualizar usuario');
+    }
+
+    // Si se actualizó el propio usuario actual, refrescar localStorage
+    const current = this.getUsuarioActual();
+    if (current && current.id === id) {
+      const updatedUser: Usuario = {
+        ...current,
+        ...data,
+      };
+      localStorage.setItem('usuario', JSON.stringify(updatedUser));
+    }
+  },
+
+  async actualizarFormatosPermitidos(id: number | string, formatos: TipoContenido[]): Promise<void> {
+    await this.actualizarUsuario(id, { formatosPermitidos: formatos });
   },
 
   async deleteUsuario(id: number | string): Promise<void> {
-    // Soft delete actualizando deletedAt en la tabla pública
     const { error } = await supabase
       .from('usuarios')
       .update({ deletedAt: new Date().toISOString() })
@@ -201,6 +370,7 @@ export const api = {
       username: u.username,
       nombre: u.nombre,
       rol: u.rol,
+      formatosPermitidos: u.formatosPermitidos || [],
       activo: u.activo === true,
       createdAt: u.createdAt,
     }));
@@ -224,7 +394,6 @@ export const api = {
     }
 
     if (currentUsr.id === usuarioId) {
-      // El usuario actual puede cambiar su propia contraseña en Supabase Auth
       const { error } = await supabase.auth.updateUser({
         password: nuevaContrasena,
       });
@@ -232,7 +401,6 @@ export const api = {
         throw new Error(error.message || 'Error al cambiar contraseña');
       }
     } else {
-      // Si el usuario es ADMIN, puede cambiar la de otros usando el RPC seguro
       if (currentUsr.rol !== 'ADMIN') {
         throw new Error('Por seguridad, solo los administradores pueden cambiar contraseñas de otros usuarios.');
       }
@@ -248,15 +416,16 @@ export const api = {
     }
   },
 
-  // 2. Clientes (Marcas) CRUD
+  // 2. Clientes (Marcas)
   async getClientes(): Promise<Cliente[]> {
     const usr = this.getUsuarioActual();
+
     let query = supabase
       .from('clientes')
       .select('*')
       .is('deletedAt', null);
 
-    if (usr && usr.rol !== 'ADMIN') {
+    if (usr && usr.rol === 'ACOMPAÑANTE') {
       const marcasPermitidas = await this.getMarcasPermitidasPorUsuario(usr.id);
       if (marcasPermitidas.length === 0) {
         return [];
@@ -278,15 +447,16 @@ export const api = {
     }));
   },
 
-  async createCliente(nombre: string, contenido?: string): Promise<Cliente> {
+  async getClienteById(id: number): Promise<Cliente> {
     const { data, error } = await supabase
       .from('clientes')
-      .insert([{ nombre, contenido }])
-      .select()
+      .select('*')
+      .eq('id', id)
+      .is('deletedAt', null)
       .single();
 
     if (error) {
-      throw new Error(error.message || 'Error al registrar marca');
+      throw new Error(error.message || 'Error al obtener marca');
     }
 
     return {
@@ -297,10 +467,31 @@ export const api = {
     };
   },
 
-  async updateCliente(id: number, nombre: string, contenido?: string): Promise<Cliente> {
-    const { data, error } = await supabase
+  async createCliente(dataOrNombre: { nombre: string; contenido?: string } | string, contenidoArg?: string): Promise<Cliente> {
+    const data = typeof dataOrNombre === 'string' ? { nombre: dataOrNombre, contenido: contenidoArg } : dataOrNombre;
+    const { data: resData, error } = await supabase
       .from('clientes')
-      .update({ nombre, contenido, updatedAt: new Date().toISOString() })
+      .insert([{ nombre: data.nombre, contenido: data.contenido }])
+      .select()
+      .single();
+
+    if (error) {
+      throw new Error(error.message || 'Error al crear marca');
+    }
+
+    return {
+      id: resData.id,
+      nombre: resData.nombre,
+      contenido: resData.contenido,
+      createdAt: resData.createdAt,
+    };
+  },
+
+  async updateCliente(id: number, dataOrNombre: { nombre: string; contenido?: string } | string, contenidoArg?: string): Promise<Cliente> {
+    const data = typeof dataOrNombre === 'string' ? { nombre: dataOrNombre, contenido: contenidoArg } : dataOrNombre;
+    const { data: resData, error } = await supabase
+      .from('clientes')
+      .update({ nombre: data.nombre, contenido: data.contenido, updatedAt: new Date().toISOString() })
       .eq('id', id)
       .select()
       .single();
@@ -310,10 +501,10 @@ export const api = {
     }
 
     return {
-      id: data.id,
-      nombre: data.nombre,
-      contenido: data.contenido,
-      createdAt: data.createdAt,
+      id: resData.id,
+      nombre: resData.nombre,
+      contenido: resData.contenido,
+      createdAt: resData.createdAt,
     };
   },
 
@@ -363,6 +554,7 @@ export const api = {
     clienteId?: number;
     fechaInicio?: string;
     fechaFin?: string;
+    tipoContenido?: TipoContenido;
   }): Promise<Publicacion[]> {
     const usr = this.getUsuarioActual();
     let query = supabase
@@ -370,7 +562,8 @@ export const api = {
       .select('*, cliente:clientes(id, nombre), responsable:usuarios(id, username, nombre, rol)')
       .is('deletedAt', null);
 
-    if (usr && usr.rol !== 'ADMIN') {
+    // 1. Filtrado por marcas según rol / asociaciones
+    if (usr && usr.rol === 'ACOMPAÑANTE') {
       const marcasPermitidas = await this.getMarcasPermitidasPorUsuario(usr.id);
       if (marcasPermitidas.length === 0) {
         return [];
@@ -378,9 +571,18 @@ export const api = {
       query = query.in('clienteId', marcasPermitidas);
     }
 
+    // 2. Filtrado por formatos de contenido permitidos para el usuario
+    if (usr && usr.rol !== 'ADMIN') {
+      const formatos = getFormatosPermitidosParaUsuario(usr);
+      query = query.in('tipoContenido', formatos);
+    }
+
     if (filtros) {
       if (filtros.clienteId) {
         query = query.eq('clienteId', filtros.clienteId);
+      }
+      if (filtros.tipoContenido) {
+        query = query.eq('tipoContenido', filtros.tipoContenido);
       }
       if (filtros.fechaInicio) {
         query = query.gte('fechaProgramada', filtros.fechaInicio);
@@ -404,6 +606,7 @@ export const api = {
         nombre: p.cliente.nombre,
       } : { id: 0, nombre: 'Marca Desconocida' },
       titulo: p.titulo,
+      tipoContenido: (p.tipoContenido as TipoContenido) || 'REEL',
       fechaProgramada: p.fechaProgramada,
       fechaEntrega: p.fechaEntrega,
       fechaPublicacion: p.fechaPublicacion,
@@ -428,6 +631,7 @@ export const api = {
   async createPublicacion(data: {
     clienteId: number;
     titulo: string;
+    tipoContenido?: TipoContenido;
     fechaProgramada: string;
     fechaEntrega?: string | null;
     fechaPublicacion?: string | null;
@@ -440,9 +644,14 @@ export const api = {
     horaPublicacion?: string | null;
     miniaturaUrl?: string | null;
   }): Promise<Publicacion> {
+    const payload = {
+      ...data,
+      tipoContenido: data.tipoContenido || 'REEL'
+    };
+
     const { data: resData, error } = await supabase
       .from('publicaciones')
-      .insert([data])
+      .insert([payload])
       .select('*, cliente:clientes(id, nombre), responsable:usuarios(id, username, nombre, rol)')
       .single();
 
@@ -458,6 +667,7 @@ export const api = {
         nombre: resData.cliente.nombre,
       } : { id: 0, nombre: 'Marca Desconocida' },
       titulo: resData.titulo,
+      tipoContenido: (resData.tipoContenido as TipoContenido) || 'REEL',
       fechaProgramada: resData.fechaProgramada,
       fechaEntrega: resData.fechaEntrega,
       fechaPublicacion: resData.fechaPublicacion,
@@ -483,6 +693,7 @@ export const api = {
     id: number,
     data: Partial<Omit<Publicacion, 'id' | 'cliente' | 'clienteId'>> & {
       clienteId?: number;
+      tipoContenido?: TipoContenido;
     }
   ): Promise<Publicacion> {
     const { data: resData, error } = await supabase
@@ -504,6 +715,7 @@ export const api = {
         nombre: resData.cliente.nombre,
       } : { id: 0, nombre: 'Marca Desconocida' },
       titulo: resData.titulo,
+      tipoContenido: (resData.tipoContenido as TipoContenido) || 'REEL',
       fechaProgramada: resData.fechaProgramada,
       fechaEntrega: resData.fechaEntrega,
       fechaPublicacion: resData.fechaPublicacion,
@@ -626,11 +838,19 @@ export const api = {
       return null;
     }
 
+    let formatos = profile.formatosPermitidos;
+    if (!formatos || formatos.length === 0) {
+      if (profile.rol === 'EDITOR') formatos = ['REEL', 'VIDEO'];
+      else if (profile.rol === 'ACOMPAÑANTE') formatos = ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL'];
+      else formatos = ['REEL', 'VIDEO', 'FLYER', 'CARRUSEL', 'PAGINA_WEB'];
+    }
+
     return {
       id: profile.id,
       username: profile.username,
       nombre: profile.nombre || 'Miembro del Equipo',
       rol: profile.rol as any,
+      formatosPermitidos: formatos,
       activo: profile.activo === true,
     };
   },

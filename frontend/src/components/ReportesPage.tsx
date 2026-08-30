@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { api, Cliente, Publicacion } from '../services/api';
+import { api, Cliente, Publicacion, TipoContenido, getFormatosDisponiblesParaUsuario } from '../services/api';
 
 const ReportesPage: React.FC = () => {
+  const usrActual = api.getUsuarioActual();
+  const formatosDisponibles = getFormatosDisponiblesParaUsuario(usrActual);
+
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [clienteSeleccionado, setClienteSeleccionado] = useState<number | 'TODOS'>('TODOS');
+  const [formatoSeleccionado, setFormatoSeleccionado] = useState<TipoContenido | 'TODOS'>('TODOS');
   const [fechaInicio, setFechaInicio] = useState('');
   const [fechaFin, setFechaFin] = useState('');
   const [rangoTipo, setRangoTipo] = useState<'semanal' | 'mensual'>('semanal');
@@ -18,6 +22,7 @@ const ReportesPage: React.FC = () => {
   const [columnasVisibles, setColumnasVisibles] = useState({
     marca: true,
     fecha: true,
+    formato: true,
     plataforma: true,
     titulo: true,
     estado: true,
@@ -80,6 +85,9 @@ const ReportesPage: React.FC = () => {
         if (clienteSeleccionado !== 'TODOS') {
           filtros.clienteId = Number(clienteSeleccionado);
         }
+        if (formatoSeleccionado !== 'TODOS') {
+          filtros.tipoContenido = formatoSeleccionado;
+        }
         const data = await api.getPublicaciones(filtros);
         setPreviewData(data);
       } catch (err) {
@@ -90,7 +98,7 @@ const ReportesPage: React.FC = () => {
     };
     
     cargarPreview();
-  }, [clienteSeleccionado, fechaInicio, fechaFin]);
+  }, [clienteSeleccionado, formatoSeleccionado, fechaInicio, fechaFin]);
 
   const handleImprimirReporte = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,6 +120,9 @@ const ReportesPage: React.FC = () => {
       if (clienteSeleccionado !== 'TODOS') {
         filtros.clienteId = Number(clienteSeleccionado);
       }
+      if (formatoSeleccionado !== 'TODOS') {
+        filtros.tipoContenido = formatoSeleccionado;
+      }
 
       // Obtener datos de Supabase
       const publicaciones = await api.getPublicaciones(filtros);
@@ -127,13 +138,14 @@ const ReportesPage: React.FC = () => {
       const rangoTexto = `${new Date(fechaInicio).toLocaleDateString('es-ES')} - ${new Date(fechaFin).toLocaleDateString('es-ES')}`;
 
       const mapeoEstados: any = {
-        'POR_GRABAR': 'Por grabar',
+        'POR_GRABAR': 'Pendiente',
         'EDICION': 'En proceso de edición',
         'TERMINADO': 'Terminado',
         'PUBLICADO': 'Publicado'
       };
       const thMarca = columnasVisibles.marca ? `<th style="width: 10%;">Marca</th>` : '';
       const thFecha = columnasVisibles.fecha ? `<th style="width: 12%;">Fecha / Hora</th>` : '';
+      const thFormato = (columnasVisibles as any).formato ? `<th style="width: 10%;">Formato</th>` : '';
       const thPlataforma = columnasVisibles.plataforma ? `<th style="width: 10%;">Plataforma</th>` : '';
       const thTitulo = columnasVisibles.titulo ? `<th style="width: 15%;">Título</th>` : '';
       const thEstado = columnasVisibles.estado ? `<th style="width: 10%;">Estado</th>` : '';
@@ -158,9 +170,11 @@ const ReportesPage: React.FC = () => {
         const notasSafe = pub.notas ? pub.notas.replace(/</g, '&lt;').replace(/>/g, '&gt;').substring(0, 100) + (pub.notas.length > 100 ? '...' : '') : 'Sin notas';
         const responsableSafe = pub.responsable?.nombre || 'Sin asignar';
         const plataformaSafe = pub.plataforma || 'OTRO';
+        const formatoSafe = pub.tipoContenido || 'REEL';
 
         const tdMarca = columnasVisibles.marca ? `<td><strong>${pub.cliente.nombre}</strong></td>` : '';
         const tdFecha = columnasVisibles.fecha ? `<td>${fechaFormateada}</td>` : '';
+        const tdFormato = (columnasVisibles as any).formato ? `<td><span style="font-weight: bold; color: #4f46e5;">${formatoSafe}</span></td>` : '';
         const tdPlataforma = columnasVisibles.plataforma ? `<td><strong>${plataformaSafe}</strong></td>` : '';
         const tdTitulo = columnasVisibles.titulo ? `<td>${tituloSafe}</td>` : '';
         const tdEstado = columnasVisibles.estado ? `<td><span class="badge badge-${pub.estado.toLowerCase()}">${estadoTexto}</span></td>` : '';
@@ -174,6 +188,7 @@ const ReportesPage: React.FC = () => {
           <tr>
             ${tdMarca}
             ${tdFecha}
+            ${tdFormato}
             ${tdPlataforma}
             ${tdTitulo}
             ${tdEstado}
@@ -380,6 +395,27 @@ const ReportesPage: React.FC = () => {
                   ))}
                 </select>
               )}
+            </div>
+
+            <div className="form-group" style={{ marginTop: '12px' }}>
+              <label>Tipo de Contenido / Formato</label>
+              <select
+                value={formatoSeleccionado}
+                onChange={(e) => setFormatoSeleccionado(e.target.value as any)}
+                disabled={loading}
+                style={{ width: '100%' }}
+              >
+                {formatosDisponibles.length > 1 && (
+                  <option value="TODOS">
+                    {usrActual?.rol === 'ADMIN' ? 'Todos los formatos' : `Todos mis formatos (${formatosDisponibles.map(f => f.label.split(' ')[0]).join(', ')})`}
+                  </option>
+                )}
+                {formatosDisponibles.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.icon} {f.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="form-group" style={{ marginTop: '12px' }}>
@@ -595,6 +631,7 @@ const ReportesPage: React.FC = () => {
                     <tr style={{ backgroundColor: '#f3f4f6', borderBottom: '1.5px solid #d1d5db' }}>
                       {columnasVisibles.marca && <th style={{ padding: '6px 8px', border: '1px solid #e5e7eb', fontWeight: 'bold', color: '#1f2937' }}>Marca</th>}
                       {columnasVisibles.fecha && <th style={{ padding: '6px 8px', border: '1px solid #e5e7eb', fontWeight: 'bold', color: '#1f2937' }}>Fecha / Hora</th>}
+                      {(columnasVisibles as any).formato && <th style={{ padding: '6px 8px', border: '1px solid #e5e7eb', fontWeight: 'bold', color: '#1f2937' }}>Formato</th>}
                       {columnasVisibles.plataforma && <th style={{ padding: '6px 8px', border: '1px solid #e5e7eb', fontWeight: 'bold', color: '#1f2937' }}>Plataforma</th>}
                       {columnasVisibles.titulo && <th style={{ padding: '6px 8px', border: '1px solid #e5e7eb', fontWeight: 'bold', color: '#1f2937' }}>Título / Post</th>}
                       {columnasVisibles.estado && <th style={{ padding: '6px 8px', border: '1px solid #e5e7eb', fontWeight: 'bold', color: '#1f2937' }}>Estado</th>}
@@ -608,7 +645,7 @@ const ReportesPage: React.FC = () => {
                   <tbody>
                     {previewData.map((pub) => {
                       const mappedEstados: Record<string, { label: string; bg: string; text: string }> = {
-                        POR_GRABAR: { label: 'Por grabar', bg: '#fef3c7', text: '#d97706' },
+                        POR_GRABAR: { label: 'Pendiente', bg: '#fef3c7', text: '#d97706' },
                         EDICION: { label: 'En proceso', bg: '#dbeafe', text: '#2563eb' },
                         TERMINADO: { label: 'Terminado', bg: '#d1fae5', text: '#059669' },
                         PUBLICADO: { label: 'Publicado', bg: '#f3e8ff', text: '#7c3aed' }
@@ -622,6 +659,11 @@ const ReportesPage: React.FC = () => {
                           {columnasVisibles.fecha && (
                             <td style={{ padding: '5px 8px', border: '1px solid #e5e7eb', color: '#374151' }}>
                               {new Date(pub.fechaProgramada).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} {pub.horaPublicacion ? `@ ${pub.horaPublicacion}` : ''}
+                            </td>
+                          )}
+                          {(columnasVisibles as any).formato && (
+                            <td style={{ padding: '5px 8px', border: '1px solid #e5e7eb', color: '#4f46e5', fontWeight: '700' }}>
+                              {pub.tipoContenido || 'REEL'}
                             </td>
                           )}
                           {columnasVisibles.plataforma && <td style={{ padding: '5px 8px', border: '1px solid #e5e7eb', fontWeight: '600', color: '#4b5563' }}>{pub.plataforma || 'OTRO'}</td>}

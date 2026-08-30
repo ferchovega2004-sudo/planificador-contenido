@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { api, Publicacion, Cliente } from '../services/api';
+import { api, Publicacion, Cliente, TipoContenido, FORMATOS_DISPONIBLES, getFormatosDisponiblesParaUsuario } from '../services/api';
 import ConfirmDialog from './ConfirmDialog';
 import RadialTimePicker from './RadialTimePicker';
 import SocialPreview from './SocialPreview';
@@ -60,6 +60,9 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
   clientesList,
   readOnly = false,
 }) => {
+  const usrActual = api.getUsuarioActual();
+  const formatosDisponibles = getFormatosDisponiblesParaUsuario(usrActual);
+
   const [titulo, setTitulo] = useState(publicacion.titulo);
   const [fecha, setFecha] = useState('');
   const [fechaEntrega, setFechaEntrega] = useState('');
@@ -72,6 +75,7 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
   const [nuevaTarea, setNuevaTarea] = useState('');
   const [desktopTab, setDesktopTab] = useState<'guion' | 'preview'>('guion');
   const [clienteId, setClienteId] = useState(publicacion.clienteId);
+  const [tipoContenido, setTipoContenido] = useState<TipoContenido>(publicacion.tipoContenido || 'REEL');
   const [plataforma, setPlataforma] = useState(publicacion.plataforma || '');
   const [responsableId, setResponsableId] = useState(publicacion.responsableId || '');
   const [horaPublicacion, setHoraPublicacion] = useState(publicacion.horaPublicacion || '');
@@ -110,6 +114,9 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
     const { textNotas, items } = parseNotas(publicacion.notas || '');
     setNotasTexto(textNotas);
     setChecklistItems(items);
+    setTipoContenido(publicacion.tipoContenido || 'REEL');
+    setClienteId(publicacion.clienteId);
+    setPlataforma(publicacion.plataforma || '');
 
     // Mapear fechaEntrega
     if (publicacion.fechaEntrega) {
@@ -211,6 +218,7 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
         driveUrl: driveUrl.trim(),
         notas: stringifyNotas(notasTexto, checklistItems),
         clienteId,
+        tipoContenido,
         plataforma: plataforma || null,
         responsableId: responsableId || null,
         horaPublicacion: horaPublicacion || null,
@@ -728,6 +736,19 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                     </div>
 
                     <div className="form-group" style={{ flex: 1 }}>
+                      <label>Tipo / Formato</label>
+                      <select
+                        value={tipoContenido}
+                        onChange={(e) => setTipoContenido(e.target.value as TipoContenido)}
+                        disabled={guardando || readOnly}
+                      >
+                        {formatosDisponibles.map(f => (
+                          <option key={f.id} value={f.id}>{f.icon} {f.label}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="form-group" style={{ flex: 1 }}>
                       <label>Plataforma</label>
                       <select
                         value={plataforma}
@@ -819,8 +840,8 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                                 width: '8px',
                                 height: '8px',
                                 borderRadius: '50%',
-                                backgroundColor: estado === 'POR_GRABAR' ? '#c084fc' : estado === 'EDICION' ? '#6366f1' : estado === 'TERMINADO' ? '#10b981' : '#22d3ee',
-                                boxShadow: `0 0 8px ${estado === 'POR_GRABAR' ? '#c084fc' : estado === 'EDICION' ? '#6366f1' : estado === 'TERMINADO' ? '#10b981' : '#22d3ee'}`,
+                                backgroundColor: estado === 'POR_GRABAR' ? '#f59e0b' : estado === 'EDICION' ? '#6366f1' : estado === 'TERMINADO' ? '#10b981' : '#22d3ee',
+                                boxShadow: `0 0 8px ${estado === 'POR_GRABAR' ? '#f59e0b' : estado === 'EDICION' ? '#6366f1' : estado === 'TERMINADO' ? '#10b981' : '#22d3ee'}`,
                                 display: 'inline-block',
                                 transition: 'all 0.3s ease'
                               }} />
@@ -830,7 +851,7 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                               onChange={(e) => setEstado(e.target.value as any)}
                               disabled={guardando || readOnly}
                             >
-                              <option value="POR_GRABAR">Por grabar</option>
+                              <option value="POR_GRABAR">Pendiente</option>
                               <option value="EDICION">En edición</option>
                               <option value="TERMINADO">Terminado</option>
                               {!esEditor && <option value="PUBLICADO">Publicado</option>}
@@ -1044,6 +1065,19 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                   </div>
 
                   <div className="form-group" style={{ flex: 1 }}>
+                    <label>Tipo de Contenido / Formato</label>
+                    <select
+                      value={tipoContenido}
+                      onChange={(e) => setTipoContenido(e.target.value as TipoContenido)}
+                      disabled={guardando || readOnly}
+                    >
+                      {formatosDisponibles.map(f => (
+                        <option key={f.id} value={f.id}>{f.icon} {f.label}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group" style={{ flex: 1 }}>
                     <label>Plataforma</label>
                     <select
                       value={plataforma}
@@ -1135,8 +1169,8 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                               width: '8px',
                               height: '8px',
                               borderRadius: '50%',
-                              backgroundColor: estado === 'POR_GRABAR' ? '#c084fc' : estado === 'EDICION' ? '#6366f1' : estado === 'TERMINADO' ? '#10b981' : '#22d3ee',
-                              boxShadow: `0 0 8px ${estado === 'POR_GRABAR' ? '#c084fc' : estado === 'EDICION' ? '#6366f1' : estado === 'TERMINADO' ? '#10b981' : '#22d3ee'}`,
+                              backgroundColor: estado === 'POR_GRABAR' ? '#f59e0b' : estado === 'EDICION' ? '#6366f1' : estado === 'TERMINADO' ? '#10b981' : '#22d3ee',
+                              boxShadow: `0 0 8px ${estado === 'POR_GRABAR' ? '#f59e0b' : estado === 'EDICION' ? '#6366f1' : estado === 'TERMINADO' ? '#10b981' : '#22d3ee'}`,
                               display: 'inline-block',
                               transition: 'all 0.3s ease'
                             }} />
@@ -1146,7 +1180,7 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                             onChange={(e) => setEstado(e.target.value as any)}
                             disabled={guardando || readOnly}
                           >
-                            <option value="POR_GRABAR">Por grabar</option>
+                            <option value="POR_GRABAR">Pendiente</option>
                             <option value="EDICION">En proceso de edición</option>
                             <option value="TERMINADO">Terminado</option>
                             {!esEditor && <option value="PUBLICADO">Publicado</option>}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { api, Publicacion, Cliente, Usuario } from '../services/api';
+import { api, Publicacion, Cliente, Usuario, TipoContenido, FORMATOS_DISPONIBLES, getFormatosDisponiblesParaUsuario } from '../services/api';
 import DetallePublicacionModal from './DetallePublicacionModal';
 import EmptyState from './EmptyState';
 import ContextMenu from './ContextMenu';
@@ -16,6 +16,7 @@ const CalendarioPage: React.FC = () => {
   const usuarioActual = api.getUsuarioActual();
   const esAcompanante = usuarioActual?.rol === 'ACOMPAÑANTE';
   const puedeVerDetalles = !esAcompanante || usuarioActual?.activo === true;
+  const formatosDisponibles = getFormatosDisponiblesParaUsuario(usuarioActual);
 
   const [publicaciones, setPublicaciones] = useState<Publicacion[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
@@ -27,8 +28,9 @@ const CalendarioPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Estados para filtro de marcas y navegación fluida
+  // Estados para filtro de marcas, formato y navegación fluida
   const [clienteFiltrado, setClienteFiltrado] = useState<number | 'TODOS'>('TODOS');
+  const [formatoFiltrado, setFormatoFiltrado] = useState<TipoContenido | 'TODOS'>('TODOS');
   const isFirstMount = useRef(true);
 
   const mesesNombres = [
@@ -44,6 +46,10 @@ const CalendarioPage: React.FC = () => {
   const [crearCeldaInfo, setCrearCeldaInfo] = useState<{ fecha: string; clienteId?: number } | null>(null);
   const [nuevoTitulo, setNuevoTitulo] = useState('');
   const [nuevoClienteId, setNuevoClienteId] = useState<number | ''>('');
+  const [nuevoTipoContenido, setNuevoTipoContenido] = useState<TipoContenido>(() => {
+    const list = getFormatosDisponiblesParaUsuario(api.getUsuarioActual());
+    return list.length > 0 ? list[0].id : 'REEL';
+  });
   const [creando, setCreando] = useState(false);
   const [draggedOverDate, setDraggedOverDate] = useState<string | null>(null);
 
@@ -53,6 +59,14 @@ const CalendarioPage: React.FC = () => {
     SHORTS: { bg: 'rgba(239, 68, 68, 0.15)', text: '#ef4444', label: 'Shorts' },
     FACEBOOK: { bg: 'rgba(59, 130, 246, 0.15)', text: '#3b82f6', label: 'Facebook' },
     OTRO: { bg: 'rgba(255, 255, 255, 0.08)', text: '#cbd5e1', label: 'Otro' }
+  };
+
+  const formatoColors: Record<string, { bg: string; text: string; label: string; icon: string }> = {
+    REEL: { bg: 'rgba(192, 132, 252, 0.15)', text: '#c084fc', label: 'Reel', icon: '🎬' },
+    VIDEO: { bg: 'rgba(168, 85, 247, 0.15)', text: '#a855f7', label: 'Video', icon: '📹' },
+    FLYER: { bg: 'rgba(56, 189, 248, 0.15)', text: '#38bdf8', label: 'Flyer', icon: '🖼️' },
+    CARRUSEL: { bg: 'rgba(96, 165, 250, 0.15)', text: '#60a5fa', label: 'Carrusel', icon: '📚' },
+    PAGINA_WEB: { bg: 'rgba(251, 191, 36, 0.15)', text: '#fbbf24', label: 'Web', icon: '🌐' },
   };
 
   // Mapeo de días de la semana (Domingo a Sábado)
@@ -159,8 +173,9 @@ const CalendarioPage: React.FC = () => {
   }, [fechaReferencia, viewMode]);
 
   const publicacionesFiltradas = publicaciones.filter((pub) => {
-    if (clienteFiltrado === 'TODOS') return true;
-    return pub.clienteId === clienteFiltrado;
+    if (clienteFiltrado !== 'TODOS' && pub.clienteId !== clienteFiltrado) return false;
+    if (formatoFiltrado !== 'TODOS' && pub.tipoContenido !== formatoFiltrado) return false;
+    return true;
   });
 
   // Métricas para los KPIs (Filtradas para el mes y año de la fecha de referencia para no contar los días de los límites de cuadrícula)
@@ -244,7 +259,7 @@ const CalendarioPage: React.FC = () => {
     {
       label: 'Cambiar Estado',
       subMenu: [
-        { label: 'Por Grabar', onClick: () => handleCambiarEstado(contextMenu.pub, 'POR_GRABAR') },
+        { label: 'Pendiente', onClick: () => handleCambiarEstado(contextMenu.pub, 'POR_GRABAR') },
         { label: 'En Edición', onClick: () => handleCambiarEstado(contextMenu.pub, 'EDICION') },
         { label: 'Terminado', onClick: () => handleCambiarEstado(contextMenu.pub, 'TERMINADO') },
         ...(!esEditor ? [{ label: 'Publicado', onClick: () => handleCambiarEstado(contextMenu.pub, 'PUBLICADO') }] : [])
@@ -350,10 +365,12 @@ const CalendarioPage: React.FC = () => {
       await api.createPublicacion({
         titulo: nuevoTitulo.trim(),
         clienteId: Number(nuevoClienteId),
+        tipoContenido: nuevoTipoContenido,
         fechaProgramada: new Date(`${crearCeldaInfo.fecha}T12:00:00.000Z`).toISOString(),
         estado: 'POR_GRABAR'
       });
       setNuevoTitulo('');
+      setNuevoTipoContenido('REEL');
       setCrearCeldaInfo(null);
       cargarDatos();
     } catch (err: any) {
@@ -454,6 +471,26 @@ const CalendarioPage: React.FC = () => {
             </select>
           </div>
 
+          {/* Filtro por Formato / Rol Asignado */}
+          <div className="filter-select">
+            <select
+              value={formatoFiltrado}
+              onChange={(e) => setFormatoFiltrado(e.target.value as any)}
+              title="Filtrar por tipo de contenido asignado"
+            >
+              {formatosDisponibles.length > 1 && (
+                <option value="TODOS">
+                  {usuarioActual?.rol === 'ADMIN' ? 'Todos los formatos' : `Todos mis formatos (${formatosDisponibles.map(f => f.label.split(' ')[0]).join(', ')})`}
+                </option>
+              )}
+              {formatosDisponibles.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.icon} {f.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Navegación */}
           <div className="calendar-controls">
             <button onClick={navegarAnterior} className="btn-secondary" style={{ padding: '6px 12px' }}>
@@ -520,7 +557,7 @@ const CalendarioPage: React.FC = () => {
           flexDirection: 'column',
           gap: '4px'
         }}>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Por Grabar</span>
+          <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pendientes</span>
           <span style={{ fontSize: '20px', fontWeight: '800', color: '#f59e0b' }}>{porGrabarKpis}</span>
         </div>
         <div className="kpi-card" style={{
@@ -652,6 +689,25 @@ const CalendarioPage: React.FC = () => {
                             <span style={{ fontSize: '8px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--neon-pink)' }}>
                               {pub.cliente.nombre}
                             </span>
+                            {pub.tipoContenido && formatoColors[pub.tipoContenido] && (
+                              <span
+                                style={{
+                                  fontSize: '7px',
+                                  fontWeight: '800',
+                                  padding: '0px 3px',
+                                  borderRadius: '2px',
+                                  backgroundColor: formatoColors[pub.tipoContenido].bg,
+                                  color: formatoColors[pub.tipoContenido].text,
+                                  border: `1px solid ${formatoColors[pub.tipoContenido].text}33`,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '2px'
+                                }}
+                              >
+                                <span>{formatoColors[pub.tipoContenido].icon}</span>
+                                <span>{formatoColors[pub.tipoContenido].label}</span>
+                              </span>
+                            )}
                             {pub.plataforma && platformColors[pub.plataforma] && (
                               <span
                                 style={{
@@ -737,6 +793,7 @@ const CalendarioPage: React.FC = () => {
                     <tr>
                       <th>Fecha</th>
                       <th>Marca / Cliente</th>
+                      <th>Formato</th>
                       <th>Título / Descripción</th>
                       <th>Estado</th>
                     </tr>
@@ -770,12 +827,33 @@ const CalendarioPage: React.FC = () => {
                             <td>
                               <strong>{pub.cliente.nombre}</strong>
                             </td>
+                            <td>
+                              {pub.tipoContenido && formatoColors[pub.tipoContenido] && (
+                                <span
+                                  style={{
+                                    fontSize: '10px',
+                                    fontWeight: '700',
+                                    padding: '2px 6px',
+                                    borderRadius: '4px',
+                                    backgroundColor: formatoColors[pub.tipoContenido].bg,
+                                    color: formatoColors[pub.tipoContenido].text,
+                                    border: `1px solid ${formatoColors[pub.tipoContenido].text}33`,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px'
+                                  }}
+                                >
+                                  <span>{formatoColors[pub.tipoContenido].icon}</span>
+                                  <span>{formatoColors[pub.tipoContenido].label}</span>
+                                </span>
+                              )}
+                            </td>
                             <td>{pub.titulo}</td>
                             <td>
                               <span className={`badge ${
                                 pub.estado === 'POR_GRABAR' ? 'badge-admin' : 'badge-user'
                               }`}>
-                                {pub.estado === 'POR_GRABAR' && 'Por grabar'}
+                                {pub.estado === 'POR_GRABAR' && 'Pendiente'}
                                 {pub.estado === 'EDICION' && 'Edición'}
                                 {pub.estado === 'TERMINADO' && 'Terminado'}
                                 {pub.estado === 'PUBLICADO' && 'Publicado'}
@@ -837,6 +915,19 @@ const CalendarioPage: React.FC = () => {
                     <option key={c.id} value={c.id}>
                       {c.nombre}
                     </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Tipo de Contenido / Formato</label>
+                <select
+                  value={nuevoTipoContenido}
+                  onChange={(e) => setNuevoTipoContenido(e.target.value as TipoContenido)}
+                  disabled={creando}
+                >
+                  {formatosDisponibles.map((f) => (
+                    <option key={f.id} value={f.id}>{f.icon} {f.label}</option>
                   ))}
                 </select>
               </div>
