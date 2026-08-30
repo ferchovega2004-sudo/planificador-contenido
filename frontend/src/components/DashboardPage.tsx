@@ -1,0 +1,598 @@
+import React, { useState, useEffect } from 'react';
+import { api, Publicacion, Cliente } from '../services/api';
+
+const DashboardPage: React.FC = () => {
+  const [publicaciones, setPublicaciones] = useState<Publicacion[]>([]);
+  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const [pubList, clientList] = await Promise.all([
+          api.getPublicaciones(),
+          api.getClientes()
+        ]);
+        setPublicaciones(pubList);
+        setClientes(clientList);
+      } catch (err: any) {
+        console.error('Error al cargar datos del Dashboard:', err);
+        setError('No se pudieron cargar las analíticas de la plataforma.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="dashboard-loading-container" style={{
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '80vh',
+        color: 'var(--neon-cyan)',
+        fontFamily: 'Outfit, sans-serif'
+      }}>
+        <div className="loading-spinner" style={{
+          width: '50px',
+          height: '50px',
+          border: '3px solid rgba(192, 132, 252, 0.1)',
+          borderTop: '3px solid var(--neon-cyan)',
+          borderRadius: '50%',
+          animation: 'spin 1s linear infinite',
+          marginBottom: '16px',
+          boxShadow: '0 0 15px rgba(192, 132, 252, 0.3)'
+        }}></div>
+        <p style={{ letterSpacing: '1px', textTransform: 'uppercase', fontSize: '12px', fontWeight: '800' }}>Iniciando Enlace de Telemetría...</p>
+        <style>{`
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+        `}</style>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="dashboard-error-container" style={{
+        padding: '40px',
+        textAlign: 'center',
+        color: '#ff66b2',
+        border: '1px dashed rgba(255, 102, 178, 0.3)',
+        borderRadius: '12px',
+        margin: '40px',
+        backgroundColor: 'rgba(255, 102, 178, 0.02)'
+      }}>
+        <h2>⚠️ Error de Telemetría</h2>
+        <p>{error}</p>
+      </div>
+    );
+  }
+
+  // 1. Cálculos de Estados
+  const total = publicaciones.length;
+  const porGrabar = publicaciones.filter(p => p.estado === 'POR_GRABAR').length;
+  const edicion = publicaciones.filter(p => p.estado === 'EDICION').length;
+  const terminado = publicaciones.filter(p => p.estado === 'TERMINADO').length;
+  const publicado = publicaciones.filter(p => p.estado === 'PUBLICADO').length;
+
+  // Porcentajes de avance
+  const pctCompletado = total > 0 ? Math.round(((terminado + publicado) / total) * 100) : 0;
+
+  // 2. Distribución por Plataforma
+  const plataformasMap: Record<string, { label: string; count: number; color: string; bg: string }> = {
+    TIKTOK: { label: 'TikTok', count: 0, color: '#22d3ee', bg: 'rgba(34, 211, 238, 0.1)' },
+    INSTAGRAM: { label: 'Instagram', count: 0, color: '#c084fc', bg: 'rgba(192, 132, 252, 0.1)' },
+    YOUTUBE: { label: 'YouTube Shorts', count: 0, color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.1)' },
+    FACEBOOK: { label: 'Facebook', count: 0, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.1)' },
+    OTRO: { label: 'Otros/Web', count: 0, color: '#10b981', bg: 'rgba(16, 185, 129, 0.1)' }
+  };
+
+  publicaciones.forEach(p => {
+    const plat = p.plataforma || 'OTRO';
+    if (plataformasMap[plat]) {
+      plataformasMap[plat].count++;
+    } else {
+      plataformasMap['OTRO'].count++;
+    }
+  });
+
+  // 3. Distribución por Cliente (Top Marcas)
+  const marcasStats = clientes.map(c => {
+    const postsMarca = publicaciones.filter(p => p.clienteId === c.id);
+    const postsPendientes = postsMarca.filter(p => p.estado !== 'PUBLICADO').length;
+    return {
+      nombre: c.nombre,
+      total: postsMarca.length,
+      pendientes: postsPendientes
+    };
+  }).filter(m => m.total > 0)
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 5); // Top 5 marcas
+
+  // 4. Próximas entregas (Próximos 7 días)
+  const ahora = new Date();
+  ahora.setHours(0, 0, 0, 0);
+  const limite = new Date(ahora);
+  limite.setDate(limite.getDate() + 7);
+
+  const proximasEntregas = publicaciones
+    .filter(p => {
+      if (p.estado === 'PUBLICADO' || !p.fechaEntrega) return false;
+      const fEntrega = new Date(p.fechaEntrega);
+      return fEntrega >= ahora && fEntrega <= limite;
+    })
+    .sort((a, b) => new Date(a.fechaEntrega!).getTime() - new Date(b.fechaEntrega!).getTime())
+    .slice(0, 5);
+
+  return (
+    <div className="dashboard-wrapper" style={{
+      padding: '30px',
+      height: '100%',
+      overflowY: 'auto',
+      boxSizing: 'border-box',
+      backgroundColor: 'var(--surface-base)',
+      fontFamily: 'Outfit, sans-serif',
+      color: 'var(--text-secondary)'
+    }}>
+      {/* Encabezado */}
+      <div className="dashboard-header" style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: '26px',
+        borderBottom: '1px solid rgba(192, 132, 252, 0.1)',
+        paddingBottom: '16px'
+      }}>
+        <div>
+          <h1 style={{
+            margin: 0,
+            fontSize: '26px',
+            fontWeight: '800',
+            background: 'linear-gradient(135deg, var(--neon-cyan) 0%, #ffffff 100%)',
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            letterSpacing: '-0.5px'
+          }}>
+            Panel de Control General
+          </h1>
+          <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
+            Monitoreo en tiempo real de la producción de contenido de Gara Digital.
+          </p>
+        </div>
+
+        {/* Telemetría rápida */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          background: 'rgba(192, 132, 252, 0.05)',
+          border: '1px solid rgba(192, 132, 252, 0.15)',
+          padding: '6px 12px',
+          borderRadius: '8px',
+          fontSize: '11px',
+          fontWeight: '700',
+          color: 'var(--neon-cyan)',
+          textTransform: 'uppercase',
+          letterSpacing: '0.8px'
+        }}>
+          <span style={{
+            width: '6px',
+            height: '6px',
+            borderRadius: '50%',
+            backgroundColor: 'var(--neon-cyan)',
+            boxShadow: '0 0 6px var(--neon-cyan)',
+            animation: 'pulse 1.5s infinite'
+          }} />
+          Enlace Estable
+        </div>
+      </div>
+
+      {/* Grid de Tarjetas de Métricas */}
+      <div className="metrics-grid" style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+        gap: '20px',
+        marginBottom: '30px'
+      }}>
+        {/* Total Planificado */}
+        <div className="metric-card" style={{
+          background: 'var(--surface-card)',
+          border: '1px solid rgba(255, 255, 255, 0.06)',
+          borderRadius: '12px',
+          padding: '20px',
+          position: 'relative',
+          overflow: 'hidden',
+          transition: 'all 0.3s ease'
+        }}>
+          <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>Planificados</div>
+          <div style={{ fontSize: '32px', fontWeight: '800', color: '#ffffff', marginTop: '8px', fontFamily: 'Orbitron, sans-serif' }}>{total}</div>
+          <div style={{ fontSize: '11px', color: 'var(--neon-cyan)', marginTop: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span>📊 Total histórico del mes</span>
+          </div>
+          <div style={{ position: 'absolute', right: '-10px', bottom: '-15px', fontSize: '70px', opacity: 0.03, fontWeight: '800' }}>Σ</div>
+        </div>
+
+        {/* Por Grabar */}
+        <div className="metric-card" style={{
+          background: 'var(--surface-card)',
+          border: '1px solid rgba(255, 255, 255, 0.06)',
+          borderLeft: '4px solid #c084fc',
+          borderRadius: '12px',
+          padding: '20px',
+          position: 'relative',
+          overflow: 'hidden'
+        }}>
+          <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>Por Grabar</div>
+          <div style={{ fontSize: '32px', fontWeight: '800', color: '#ffffff', marginTop: '8px', fontFamily: 'Orbitron, sans-serif' }}>{porGrabar}</div>
+          <div style={{ fontSize: '11px', color: '#c084fc', marginTop: '8px' }}>
+            {total > 0 ? Math.round((porGrabar / total) * 100) : 0}% del contenido planificado
+          </div>
+          <div style={{ position: 'absolute', right: '-5px', bottom: '-10px', fontSize: '60px', opacity: 0.03 }}>🎥</div>
+        </div>
+
+        {/* En Edición */}
+        <div className="metric-card" style={{
+          background: 'var(--surface-card)',
+          border: '1px solid rgba(255, 255, 255, 0.06)',
+          borderLeft: '4px solid #6366f1',
+          borderRadius: '12px',
+          padding: '20px',
+          position: 'relative',
+          overflow: 'hidden'
+        }}>
+          <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>En Edición</div>
+          <div style={{ fontSize: '32px', fontWeight: '800', color: '#ffffff', marginTop: '8px', fontFamily: 'Orbitron, sans-serif' }}>{edicion}</div>
+          <div style={{ fontSize: '11px', color: '#6366f1', marginTop: '8px' }}>
+            {total > 0 ? Math.round((edicion / total) * 100) : 0}% en proceso creativo
+          </div>
+          <div style={{ position: 'absolute', right: '-5px', bottom: '-10px', fontSize: '60px', opacity: 0.03 }}>✂️</div>
+        </div>
+
+        {/* Listos / Publicados */}
+        <div className="metric-card" style={{
+          background: 'var(--surface-card)',
+          border: '1px solid rgba(255, 255, 255, 0.06)',
+          borderLeft: '4px solid #10b981',
+          borderRadius: '12px',
+          padding: '20px',
+          position: 'relative',
+          overflow: 'hidden'
+        }}>
+          <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>Completado / Listo</div>
+          <div style={{ fontSize: '32px', fontWeight: '800', color: '#ffffff', marginTop: '8px', fontFamily: 'Orbitron, sans-serif' }}>{terminado + publicado}</div>
+          <div style={{ fontSize: '11px', color: '#10b981', marginTop: '8px' }}>
+            {pctCompletado}% de publicaciones finalizadas
+          </div>
+          <div style={{ position: 'absolute', right: '-5px', bottom: '-10px', fontSize: '60px', opacity: 0.03 }}>✅</div>
+        </div>
+      </div>
+
+      {/* Sección de Gráficos Principales */}
+      <div className="charts-container" style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+        gap: '24px',
+        marginBottom: '30px'
+      }}>
+        {/* Gráfico 1: Anillos de Plataformas (Estilo Telemetría) */}
+        <div className="chart-card" style={{
+          background: 'var(--surface-card)',
+          border: '1px solid rgba(255, 255, 255, 0.06)',
+          borderRadius: '16px',
+          padding: '24px',
+          display: 'flex',
+          flexDirection: 'column'
+        }}>
+          <h3 style={{ margin: '0 0 20px 0', fontSize: '15px', fontWeight: '800', color: '#ffffff', letterSpacing: '0.5px' }}>
+            Distribución por Plataforma
+          </h3>
+
+          <div style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-around',
+            alignItems: 'center',
+            gap: '16px',
+            flexGrow: 1
+          }}>
+            {Object.entries(plataformasMap).map(([key, data]) => {
+              const ringRadius = 32;
+              const ringCircumference = 2 * Math.PI * ringRadius;
+              const ratio = total > 0 ? data.count / total : 0;
+              const strokeOffset = ringCircumference - (ratio * ringCircumference);
+
+              return (
+                <div key={key} style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  minWidth: '90px'
+                }}>
+                  {/* SVG Anillo de Progreso */}
+                  <div style={{ position: 'relative', width: '80px', height: '80px' }}>
+                    <svg width="80" height="80" viewBox="0 0 80 80" style={{ transform: 'rotate(-90deg)' }}>
+                      {/* Fondo */}
+                      <circle
+                        cx="40"
+                        cy="40"
+                        r={ringRadius}
+                        fill="transparent"
+                        stroke="rgba(255, 255, 255, 0.03)"
+                        strokeWidth="7"
+                      />
+                      {/* Anillo de Color */}
+                      <circle
+                        cx="40"
+                        cy="40"
+                        r={ringRadius}
+                        fill="transparent"
+                        stroke={data.color}
+                        strokeWidth="7"
+                        strokeDasharray={ringCircumference}
+                        strokeDashoffset={strokeOffset}
+                        strokeLinecap="round"
+                        style={{
+                          transition: 'stroke-dashoffset 0.8s ease-out',
+                          filter: `drop-shadow(0 0 4px ${data.color}40)`
+                        }}
+                      />
+                    </svg>
+                    {/* Texto central */}
+                    <div style={{
+                      position: 'absolute',
+                      top: '50%',
+                      left: '50%',
+                      transform: 'translate(-50%, -50%)',
+                      fontSize: '14px',
+                      fontWeight: '800',
+                      color: '#ffffff',
+                      fontFamily: 'Orbitron, sans-serif'
+                    }}>
+                      {data.count}
+                    </div>
+                  </div>
+                  <span style={{ fontSize: '11px', fontWeight: '800', marginTop: '8px', color: '#ffffff', whiteSpace: 'nowrap' }}>{data.label}</span>
+                  <span style={{ fontSize: '9.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    {total > 0 ? Math.round((data.count / total) * 100) : 0}%
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Gráfico 2: Columnas de Estado */}
+        <div className="chart-card" style={{
+          background: 'var(--surface-card)',
+          border: '1px solid rgba(255, 255, 255, 0.06)',
+          borderRadius: '16px',
+          padding: '24px',
+          display: 'flex',
+          flexDirection: 'column'
+        }}>
+          <h3 style={{ margin: '0 0 24px 0', fontSize: '15px', fontWeight: '800', color: '#ffffff', letterSpacing: '0.5px' }}>
+            Balance del Flujo de Producción
+          </h3>
+
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
+            height: '160px',
+            padding: '0 10px',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            marginBottom: '12px'
+          }}>
+            {(() => {
+              const maxCount = Math.max(porGrabar, edicion, terminado, publicado, 1);
+              const states = [
+                { label: 'Por grabar', count: porGrabar, color: '#c084fc' },
+                { label: 'En edición', count: edicion, color: '#6366f1' },
+                { label: 'Terminado', count: terminado, color: '#10b981' },
+                { label: 'Publicado', count: publicado, color: '#22d3ee' }
+              ];
+
+              return states.map((s, idx) => {
+                const heightPct = (s.count / maxCount) * 100;
+                return (
+                  <div key={idx} style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    flex: 1,
+                    margin: '0 8px'
+                  }}>
+                    <div style={{ fontSize: '11px', fontWeight: '800', color: s.color, marginBottom: '6px', fontFamily: 'Orbitron, sans-serif' }}>
+                      {s.count}
+                    </div>
+                    {/* Barra */}
+                    <div style={{
+                      width: '100%',
+                      height: '120px',
+                      display: 'flex',
+                      alignItems: 'flex-end'
+                    }}>
+                      <div style={{
+                        width: '100%',
+                        height: `${heightPct}%`,
+                        background: `linear-gradient(180deg, ${s.color}60 0%, ${s.color}10 100%)`,
+                        borderTop: `3.5px solid ${s.color}`,
+                        borderRadius: '4px 4px 0 0',
+                        boxShadow: `0 -2px 10px ${s.color}25`,
+                        transition: 'height 0.8s cubic-bezier(0.16, 1, 0.3, 1)'
+                      }} />
+                    </div>
+                    <span style={{ fontSize: '10px', fontWeight: '800', color: 'var(--text-muted)', marginTop: '8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                      {s.label}
+                    </span>
+                  </div>
+                );
+              });
+            })()}
+          </div>
+        </div>
+      </div>
+
+      {/* Grid de Secciones Secundarias (Marcas y Entregas) */}
+      <div className="details-grid" style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+        gap: '24px'
+      }}>
+        {/* Marcas más Activas */}
+        <div className="details-card" style={{
+          background: 'var(--surface-card)',
+          border: '1px solid rgba(255, 255, 255, 0.06)',
+          borderRadius: '16px',
+          padding: '24px'
+        }}>
+          <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: '800', color: '#ffffff' }}>
+            Marcas con Mayor Actividad
+          </h3>
+          {marcasStats.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)', fontSize: '13px' }}>
+              Sin datos de marcas activas.
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {marcasStats.map((marca, i) => {
+                const maxTotal = marcasStats[0]?.total || 1;
+                const progressPct = (marca.total / maxTotal) * 100;
+                return (
+                  <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
+                      <span style={{ fontWeight: '700', color: '#ffffff' }}>{marca.nombre}</span>
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                        <strong style={{ color: 'var(--neon-cyan)', fontFamily: 'Orbitron, sans-serif' }}>{marca.total}</strong> total /{' '}
+                        <strong style={{ color: '#ff66b2', fontFamily: 'Orbitron, sans-serif' }}>{marca.pendientes}</strong> pendientes
+                      </span>
+                    </div>
+                    {/* Barra de progreso */}
+                    <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.02)', borderRadius: '3px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.04)' }}>
+                      <div style={{
+                        width: `${progressPct}%`,
+                        height: '100%',
+                        background: 'linear-gradient(90deg, var(--cyber-blue) 0%, var(--neon-cyan) 100%)',
+                        boxShadow: '0 0 8px var(--neon-cyan)',
+                        borderRadius: '3px'
+                      }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Cronograma Próximos 7 días */}
+        <div className="details-card" style={{
+          background: 'var(--surface-card)',
+          border: '1px solid rgba(255, 255, 255, 0.06)',
+          borderRadius: '16px',
+          padding: '24px'
+        }}>
+          <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: '800', color: '#ffffff' }}>
+            Cronograma: Entregas Semanales
+          </h3>
+          {proximasEntregas.length === 0 ? (
+            <div style={{
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'center',
+              padding: '30px',
+              color: 'var(--text-muted)',
+              fontSize: '12px',
+              border: '1px dashed rgba(255,255,255,0.05)',
+              borderRadius: '8px'
+            }}>
+              <span>🏁 ¡Agenda al día!</span>
+              <span style={{ fontSize: '10.5px', marginTop: '4px' }}>No hay videos pendientes de entrega para los próximos 7 días.</span>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {proximasEntregas.map((pub, i) => {
+                const dateObj = new Date(pub.fechaEntrega!);
+                const day = dateObj.getDate();
+                const monthName = dateObj.toLocaleDateString('es-ES', { month: 'short' }).toUpperCase().replace('.', '');
+                
+                return (
+                  <div key={pub.id} style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    background: 'rgba(255,255,255,0.01)',
+                    border: '1px solid rgba(255,255,255,0.03)',
+                    borderRadius: '10px',
+                    padding: '10px 14px',
+                    gap: '12px'
+                  }}>
+                    {/* Fecha circular */}
+                    <div style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      minWidth: '40px',
+                      height: '40px',
+                      borderRadius: '8px',
+                      border: '1px solid rgba(192, 132, 252, 0.2)',
+                      background: 'rgba(192, 132, 252, 0.04)'
+                    }}>
+                      <span style={{ fontSize: '14px', fontWeight: '800', color: '#ffffff', lineHeight: '1' }}>{day}</span>
+                      <span style={{ fontSize: '8px', color: 'var(--neon-cyan)', fontWeight: '800', marginTop: '2px' }}>{monthName}</span>
+                    </div>
+
+                    {/* Texto */}
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <h4 style={{ margin: 0, fontSize: '12px', fontWeight: '800', color: '#ffffff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {pub.titulo}
+                      </h4>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', fontSize: '10.5px' }}>
+                        <span style={{
+                          backgroundColor: 'rgba(255,255,255,0.05)',
+                          padding: '1px 5px',
+                          borderRadius: '4px',
+                          fontWeight: '700',
+                          color: '#ffffff'
+                        }}>
+                          {pub.cliente?.nombre || 'Marca'}
+                        </span>
+                        <span style={{
+                          color: pub.estado === 'POR_GRABAR' ? '#c084fc' : '#6366f1',
+                          fontWeight: '800'
+                        }}>
+                          ● {pub.estado === 'POR_GRABAR' ? 'GRABACIÓN PENDIENTE' : 'EDICIÓN'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+      
+      {/* Animación del pulso de estado neón */}
+      <style>{`
+        @keyframes pulse {
+          0% { transform: scale(1); opacity: 1; }
+          50% { transform: scale(1.4); opacity: 0.5; }
+          100% { transform: scale(1); opacity: 1; }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default DashboardPage;
