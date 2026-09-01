@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { api, Publicacion, Cliente, Usuario, TipoContenido, FORMATOS_DISPONIBLES, getFormatosDisponiblesParaUsuario } from '../services/api';
+import { toLocalDateInputString, toISODateString, formatDateDisplay, isSameCalendarDay, parseLocalDate, compareCalendarDates } from '../utils/dateUtils';
 import DetallePublicacionModal from './DetallePublicacionModal';
 import EmptyState from './EmptyState';
 import ContextMenu from './ContextMenu';
@@ -139,8 +140,8 @@ const CalendarioPage: React.FC = () => {
         fFin = new Date(year, month + 1, 0);
       }
 
-      const fechaInicioStr = fInicio.toISOString().split('T')[0];
-      const fechaFinStr = fFin.toISOString().split('T')[0];
+      const fechaInicioStr = toLocalDateInputString(fInicio);
+      const fechaFinStr = toLocalDateInputString(fFin);
 
       const [clientesData, publicacionesData] = await Promise.all([
         api.getClientes(),
@@ -180,7 +181,7 @@ const CalendarioPage: React.FC = () => {
 
   // Métricas para los KPIs (Filtradas para el mes y año de la fecha de referencia para no contar los días de los límites de cuadrícula)
   const publicacionesKpisFiltradas = publicacionesFiltradas.filter((pub) => {
-    const f = new Date(pub.fechaProgramada);
+    const f = parseLocalDate(pub.fechaPublicacion || pub.fechaProgramada);
     return f.getMonth() === fechaReferencia.getMonth() && f.getFullYear() === fechaReferencia.getFullYear();
   });
 
@@ -205,9 +206,13 @@ const CalendarioPage: React.FC = () => {
 
   const handleMoverSiguienteMes = async (pub: Publicacion) => {
     try {
-      const fecha = new Date(pub.fechaProgramada);
+      const fecha = parseLocalDate(pub.fechaPublicacion || pub.fechaProgramada);
       fecha.setMonth(fecha.getMonth() + 1);
-      await api.updatePublicacion(pub.id, { fechaProgramada: fecha.toISOString() });
+      const nuevaISO = toISODateString(fecha);
+      await api.updatePublicacion(pub.id, {
+        fechaProgramada: nuevaISO || undefined,
+        fechaPublicacion: nuevaISO || undefined,
+      });
       cargarDatos(true);
     } catch (err: any) {
       setError(err.message || 'Error al reprogramar al siguiente mes');
@@ -325,11 +330,13 @@ const CalendarioPage: React.FC = () => {
     // Buscar si ya tiene esa fecha
     const pub = publicaciones.find((p) => p.id === id);
     if (pub) {
-      const pubFechaStr = new Date(pub.fechaProgramada).toISOString().split('T')[0];
+      const pubFechaStr = toLocalDateInputString(pub.fechaPublicacion || pub.fechaProgramada);
       if (pubFechaStr === targetFechaStr) {
         return; 
       }
     }
+
+    const targetISO = toISODateString(targetFechaStr);
 
     // Actualización optimista en interfaz
     setPublicaciones((prev) =>
@@ -337,7 +344,8 @@ const CalendarioPage: React.FC = () => {
         if (p.id === id) {
           return {
             ...p,
-            fechaProgramada: `${targetFechaStr}T12:00:00.000Z`
+            fechaProgramada: targetISO || `${targetFechaStr}T12:00:00.000Z`,
+            fechaPublicacion: targetISO || `${targetFechaStr}T12:00:00.000Z`
           };
         }
         return p;
@@ -346,7 +354,8 @@ const CalendarioPage: React.FC = () => {
 
     try {
       await api.updatePublicacion(id, {
-        fechaProgramada: new Date(`${targetFechaStr}T12:00:00.000Z`).toISOString()
+        fechaProgramada: targetISO || undefined,
+        fechaPublicacion: targetISO || undefined
       });
     } catch (err: any) {
       setError(err.message || 'Error al reprogramar la publicación');
@@ -361,12 +370,16 @@ const CalendarioPage: React.FC = () => {
     setCreando(true);
     setError(null);
 
+    const fechaISO = toISODateString(crearCeldaInfo.fecha);
+
     try {
       await api.createPublicacion({
         titulo: nuevoTitulo.trim(),
         clienteId: Number(nuevoClienteId),
         tipoContenido: nuevoTipoContenido,
-        fechaProgramada: new Date(`${crearCeldaInfo.fecha}T12:00:00.000Z`).toISOString(),
+        fechaProgramada: fechaISO || new Date().toISOString(),
+        fechaPublicacion: fechaISO,
+        fechaEntrega: fechaISO,
         estado: 'POR_GRABAR'
       });
       setNuevoTitulo('');
@@ -633,14 +646,13 @@ const CalendarioPage: React.FC = () => {
 
               {/* Celdas de los Días */}
               {diasGrid.map((dia, idx) => {
-                const fechaStr = dia.toISOString().split('T')[0];
+                const fechaStr = toLocalDateInputString(dia);
                 const esOtroMes = dia.getMonth() !== fechaReferencia.getMonth() && viewMode === 'month';
-                const esHoy = new Date().toDateString() === dia.toDateString();
+                const esHoy = isSameCalendarDay(new Date(), dia);
 
                 // Filtrar publicaciones de este día específico
                 const publicacionesDia = publicacionesFiltradas.filter((pub) => {
-                  const pubFechaStr = new Date(pub.fechaProgramada).toISOString().split('T')[0];
-                  return pubFechaStr === fechaStr;
+                  return isSameCalendarDay(pub.fechaPublicacion || pub.fechaProgramada, dia);
                 });
 
                 return (
@@ -800,9 +812,9 @@ const CalendarioPage: React.FC = () => {
                   </thead>
                   <tbody>
                     {[...publicacionesFiltradas]
-                      .sort((a, b) => new Date(a.fechaProgramada).getTime() - new Date(b.fechaProgramada).getTime())
+                      .sort((a, b) => compareCalendarDates(a.fechaPublicacion || a.fechaProgramada, b.fechaPublicacion || b.fechaProgramada))
                       .map((pub) => {
-                        const fechaFormateada = new Date(pub.fechaProgramada).toLocaleDateString('es-ES', {
+                        const fechaFormateada = formatDateDisplay(pub.fechaPublicacion || pub.fechaProgramada, {
                           weekday: 'long',
                           day: 'numeric',
                           month: 'long'
@@ -882,7 +894,7 @@ const CalendarioPage: React.FC = () => {
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 16px' }}>
                 Programando para el{' '}
                 <strong>
-                  {new Date(`${crearCeldaInfo.fecha}T12:00:00.000Z`).toLocaleDateString('es-ES', {
+                  {formatDateDisplay(crearCeldaInfo.fecha, {
                     weekday: 'long',
                     day: 'numeric',
                     month: 'long',

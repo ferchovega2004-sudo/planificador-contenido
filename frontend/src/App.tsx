@@ -11,8 +11,11 @@ import logo from './assets/logo.jpg';
 import DashboardPage from './components/DashboardPage';
 
 
+import { supabase } from './services/supabaseClient';
+
 function App(): React.JSX.Element {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
+  const [cargandoSesion, setCargandoSesion] = useState(true);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'calendario' | 'kanban' | 'clientes' | 'usuarios' | 'reportes' | 'papelera'>('calendario');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
@@ -23,47 +26,100 @@ function App(): React.JSX.Element {
   };
 
   const verificarSesion = async () => {
-    const usr = api.getUsuarioActual();
-    const token = localStorage.getItem('token');
-    if (usr && token) {
-      setUsuario(usr);
-      // Redireccionar al tab correspondiente según rol
-      if (usr.rol === 'EDITOR') {
-        setActiveTab('kanban');
-      } else if (usr.rol === 'ACOMPAÑANTE') {
-        setActiveTab('calendario');
-      } else {
-        setActiveTab('dashboard');
-      }
-
-      try {
-        const perfilActualizado = await api.obtenerPerfilActual(usr.id);
-        if (perfilActualizado) {
-          setUsuario(perfilActualizado);
-          localStorage.setItem('usuario', JSON.stringify(perfilActualizado));
+    try {
+      const { usuario: usrValido } = await api.getSesionValida();
+      if (usrValido) {
+        setUsuario(usrValido);
+        if (usrValido.rol === 'EDITOR') {
+          setActiveTab('kanban');
+        } else if (usrValido.rol === 'ACOMPAÑANTE') {
+          setActiveTab('calendario');
+        } else {
+          setActiveTab('dashboard');
         }
-      } catch (err) {
-        console.warn('No se pudo sincronizar el perfil con Supabase:', err);
+      } else {
+        setUsuario(null);
       }
-    } else {
+    } catch (err) {
+      console.warn('Error al verificar sesión:', err);
       setUsuario(null);
+    } finally {
+      setCargandoSesion(false);
     }
   };
 
   useEffect(() => {
     verificarSesion();
+
+    // Listener para eventos de Supabase Auth (refresco automático, cierre de sesión, etc.)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_OUT' || !session) {
+        setUsuario(null);
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+      } else if (event === 'TOKEN_REFRESHED' && session) {
+        localStorage.setItem('token', session.access_token);
+      } else if (event === 'SIGNED_IN' && session) {
+        localStorage.setItem('token', session.access_token);
+        const perfil = await api.obtenerPerfilActual(session.user.id);
+        if (perfil) {
+          setUsuario(perfil);
+          localStorage.setItem('usuario', JSON.stringify(perfil));
+        }
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
   const handleLoginSuccess = () => {
     verificarSesion();
   };
 
-  const handleLogout = () => {
-    api.logout();
+  const handleLogout = async () => {
+    await api.logout();
     setUsuario(null);
   };
 
-  // Si no está autenticado, cargar pantalla de Login
+  // Pantalla de carga mientras se valida la sesión real
+  if (cargandoSesion) {
+    return (
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '100vw',
+        height: '100vh',
+        background: 'radial-gradient(circle at center, #100f24 0%, #050409 100%)',
+        color: 'var(--neon-cyan)',
+        fontFamily: 'Outfit, sans-serif'
+      }}>
+        <div style={{
+          width: '40px',
+          height: '40px',
+          border: '3px solid rgba(192, 132, 252, 0.2)',
+          borderTop: '3px solid var(--neon-cyan)',
+          borderRadius: '50%',
+          animation: 'spin 0.8s linear infinite',
+          marginBottom: '16px'
+        }} />
+        <span style={{ fontSize: '13px', letterSpacing: '1px', textTransform: 'uppercase', fontWeight: '700' }}>
+          Verificando Acceso Seguro...
+        </span>
+        <style>{`
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+        `}</style>
+      </div>
+    );
+  }
+
+  // Si no está autenticado, cargar pantalla de Login limpia
   if (!usuario) {
     return <LoginPage onLoginSuccess={handleLoginSuccess} />;
   }

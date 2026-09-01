@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api, Publicacion, Cliente, TipoContenido, getFormatosDisponiblesParaUsuario } from '../services/api';
+import { parseLocalDate, compareCalendarDates } from '../utils/dateUtils';
 
 const DashboardPage: React.FC = () => {
   const usrActual = api.getUsuarioActual();
@@ -148,14 +149,15 @@ const DashboardPage: React.FC = () => {
   ahora.setHours(0, 0, 0, 0);
   const limite = new Date(ahora);
   limite.setDate(limite.getDate() + 7);
+  limite.setHours(23, 59, 59, 999);
 
   const proximasEntregas = publicacionesFiltradas
     .filter(p => {
       if (p.estado === 'PUBLICADO' || !p.fechaEntrega) return false;
-      const fEntrega = new Date(p.fechaEntrega);
+      const fEntrega = parseLocalDate(p.fechaEntrega);
       return fEntrega >= ahora && fEntrega <= limite;
     })
-    .sort((a, b) => new Date(a.fechaEntrega!).getTime() - new Date(b.fechaEntrega!).getTime())
+    .sort((a, b) => compareCalendarDates(a.fechaEntrega, b.fechaEntrega))
     .slice(0, 5);
 
   return (
@@ -612,8 +614,8 @@ const DashboardPage: React.FC = () => {
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {proximasEntregas.map((pub, i) => {
-                const dateObj = new Date(pub.fechaEntrega!);
+              {proximasEntregas.map((pub) => {
+                const dateObj = parseLocalDate(pub.fechaEntrega!);
                 const day = dateObj.getDate();
                 const monthName = dateObj.toLocaleDateString('es-ES', { month: 'short' }).toUpperCase().replace('.', '');
                 

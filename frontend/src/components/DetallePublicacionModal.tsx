@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { api, Publicacion, Cliente, TipoContenido, FORMATOS_DISPONIBLES, getFormatosDisponiblesParaUsuario } from '../services/api';
+import { toLocalDateInputString, toISODateString } from '../utils/dateUtils';
 import ConfirmDialog from './ConfirmDialog';
 import RadialTimePicker from './RadialTimePicker';
 import SocialPreview from './SocialPreview';
@@ -102,14 +103,14 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
   }, []);
 
   useEffect(() => {
-    // Formatear fecha para el input datetime-local o date (YYYY-MM-DD)
-    if (publicacion.fechaProgramada) {
-      const d = new Date(publicacion.fechaProgramada);
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      setFecha(`${year}-${month}-${day}`);
-    }
+    // Extraer strings de fecha YYYY-MM-DD sin desfase horario
+    const fProg = toLocalDateInputString(publicacion.fechaProgramada);
+    const fEnt = toLocalDateInputString(publicacion.fechaEntrega || publicacion.fechaProgramada);
+    const fPub = toLocalDateInputString(publicacion.fechaPublicacion || publicacion.fechaProgramada);
+
+    setFecha(fProg);
+    setFechaEntrega(fEnt);
+    setFechaPublicacion(fPub);
 
     const { textNotas, items } = parseNotas(publicacion.notas || '');
     setNotasTexto(textNotas);
@@ -117,36 +118,6 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
     setTipoContenido(publicacion.tipoContenido || 'REEL');
     setClienteId(publicacion.clienteId);
     setPlataforma(publicacion.plataforma || '');
-
-    // Mapear fechaEntrega
-    if (publicacion.fechaEntrega) {
-      const d = new Date(publicacion.fechaEntrega);
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      setFechaEntrega(`${year}-${month}-${day}`);
-    } else if (publicacion.fechaProgramada) {
-      const d = new Date(publicacion.fechaProgramada);
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      setFechaEntrega(`${year}-${month}-${day}`);
-    }
-
-    // Mapear fechaPublicacion
-    if (publicacion.fechaPublicacion) {
-      const d = new Date(publicacion.fechaPublicacion);
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      setFechaPublicacion(`${year}-${month}-${day}`);
-    } else if (publicacion.fechaProgramada) {
-      const d = new Date(publicacion.fechaProgramada);
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      setFechaPublicacion(`${year}-${month}-${day}`);
-    }
   }, [publicacion]);
 
   // Inicializar contenido del editor de guion al cambiar de pestaña o de publicación
@@ -204,15 +175,19 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
     setError(null);
 
     try {
-      const fProg = esEditor
-        ? new Date(fechaEntrega).toISOString()
-        : new Date(fechaPublicacion).toISOString();
+      // Sincronización inteligente de fechas segura frente a desfases UTC:
+      // fechaEntrega para Kanban / Editores
+      // fechaPublicacion para Calendario / Redes / Clientes
+      // fechaProgramada de respaldo alineada con la fecha de publicación (o entrega si no hay de publicación)
+      const fEntregaISO = toISODateString(fechaEntrega);
+      const fPublicacionISO = toISODateString(fechaPublicacion);
+      const fProgISO = fPublicacionISO || fEntregaISO || toISODateString(publicacion.fechaProgramada) || new Date().toISOString();
 
       await api.updatePublicacion(publicacion.id, {
         titulo: titulo.trim(),
-        fechaProgramada: fProg,
-        fechaEntrega: fechaEntrega ? new Date(fechaEntrega).toISOString() : null,
-        fechaPublicacion: fechaPublicacion ? new Date(fechaPublicacion).toISOString() : null,
+        fechaProgramada: fProgISO,
+        fechaEntrega: fEntregaISO,
+        fechaPublicacion: fPublicacionISO,
         estado,
         guion: guion.trim(),
         driveUrl: driveUrl.trim(),

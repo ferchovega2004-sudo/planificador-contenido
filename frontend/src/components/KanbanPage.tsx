@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api, Publicacion, Cliente, TipoContenido, FORMATOS_DISPONIBLES, getFormatosDisponiblesParaUsuario } from '../services/api';
+import { toLocalDateInputString, toISODateString, formatDateDisplay, parseLocalDate, compareCalendarDates } from '../utils/dateUtils';
 import DetallePublicacionModal from './DetallePublicacionModal';
 import ContextMenu from './ContextMenu';
 
@@ -163,21 +164,22 @@ const KanbanPage: React.FC = () => {
     // Filtrar por formato / tipo de contenido asignado
     if (formatoFiltrado !== 'TODOS' && pub.tipoContenido !== formatoFiltrado) return false;
 
-    // Filtrar por mes y año
-    const fecha = new Date(pub.fechaProgramada);
-    if (mesFiltrado !== 'TODOS' && fecha.getMonth() !== mesFiltrado) return false;
-    if (fecha.getFullYear() !== anioFiltrado) return false;
+    // Filtrar por mes y año (usando fecha de entrega si existe, o programada)
+    const fechaBase = pub.fechaEntrega || pub.fechaProgramada;
+    const d = parseLocalDate(fechaBase);
+    if (mesFiltrado !== 'TODOS' && d.getMonth() !== mesFiltrado) return false;
+    if (d.getFullYear() !== anioFiltrado) return false;
 
     // Filtrar por semana
     if (semanaFiltrada !== 'TODOS' && mesFiltrado !== 'TODOS') {
       const semanas = getSemanasDelMes(Number(mesFiltrado), anioFiltrado);
       const sem = semanas[semanaFiltrada];
       if (sem) {
-        const fComp = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()).getTime();
+        const dComp = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
         const iniComp = new Date(sem.inicio.getFullYear(), sem.inicio.getMonth(), sem.inicio.getDate()).getTime();
         const finComp = new Date(sem.fin.getFullYear(), sem.fin.getMonth(), sem.fin.getDate()).getTime();
         
-        if (fComp < iniComp || fComp > finComp) return false;
+        if (dComp < iniComp || dComp > finComp) return false;
       }
     }
 
@@ -234,9 +236,14 @@ const KanbanPage: React.FC = () => {
 
   const handleMoverSiguienteMes = async (pub: Publicacion) => {
     try {
-      const fecha = new Date(pub.fechaProgramada);
-      fecha.setMonth(fecha.getMonth() + 1);
-      await api.updatePublicacion(pub.id, { fechaProgramada: fecha.toISOString() });
+      const d = parseLocalDate(pub.fechaEntrega || pub.fechaProgramada);
+      d.setMonth(d.getMonth() + 1);
+      const nuevaISO = toISODateString(d);
+      await api.updatePublicacion(pub.id, {
+        fechaProgramada: nuevaISO || undefined,
+        fechaEntrega: pub.fechaEntrega ? nuevaISO : undefined,
+        fechaPublicacion: pub.fechaPublicacion ? nuevaISO : undefined
+      });
       cargarDatos();
     } catch (err: any) {
       setError(err.message || 'Error al reprogramar al siguiente mes');
@@ -354,12 +361,16 @@ const KanbanPage: React.FC = () => {
     setCreando(true);
     setError(null);
 
+    const fechaISO = toISODateString(nuevaFecha);
+
     try {
       await api.createPublicacion({
         titulo: nuevoTitulo.trim(),
         clienteId: Number(nuevoClienteId),
         tipoContenido: nuevoTipoContenido,
-        fechaProgramada: new Date(nuevaFecha).toISOString(),
+        fechaProgramada: fechaISO || new Date().toISOString(),
+        fechaEntrega: fechaISO,
+        fechaPublicacion: fechaISO,
         estado: 'POR_GRABAR'
       });
       setNuevoTitulo('');
@@ -654,7 +665,7 @@ const KanbanPage: React.FC = () => {
                     <div className="kanban-empty-zone">Arrastra aquí</div>
                   ) : (
                     col.items.map((pub: Publicacion) => {
-                      const fechaFormateada = new Date(pub.fechaProgramada).toLocaleDateString('es-ES', {
+                      const fechaFormateada = formatDateDisplay(pub.fechaEntrega || pub.fechaProgramada, {
                         weekday: 'short',
                         day: 'numeric',
                         month: 'short'

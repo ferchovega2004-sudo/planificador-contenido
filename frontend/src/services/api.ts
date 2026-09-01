@@ -200,10 +200,15 @@ export const api = {
     };
   },
 
-  logout(): void {
-    supabase.auth.signOut();
-    localStorage.removeItem('token');
-    localStorage.removeItem('usuario');
+  async logout(): Promise<void> {
+    try {
+      await supabase.auth.signOut();
+    } catch (err) {
+      console.warn('Error al cerrar sesión en Supabase:', err);
+    } finally {
+      localStorage.removeItem('token');
+      localStorage.removeItem('usuario');
+    }
   },
 
   getUsuarioActual(): Usuario | null {
@@ -213,6 +218,42 @@ export const api = {
       return JSON.parse(usr);
     } catch {
       return null;
+    }
+  },
+
+  /**
+   * Valida la sesión activa directamente con Supabase Auth.
+   * Si la sesión expiró o no existe, limpia los datos locales y retorna null.
+   */
+  async getSesionValida(): Promise<{ usuario: Usuario | null; token: string | null }> {
+    try {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error || !session || !session.user) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('usuario');
+        return { usuario: null, token: null };
+      }
+
+      // Actualizar token vigente
+      localStorage.setItem('token', session.access_token);
+
+      const perfil = await this.obtenerPerfilActual(session.user.id);
+      if (!perfil) {
+        const usrGuardado = this.getUsuarioActual();
+        if (usrGuardado && usrGuardado.id === session.user.id) {
+          return { usuario: usrGuardado, token: session.access_token };
+        }
+        await this.logout();
+        return { usuario: null, token: null };
+      }
+
+      localStorage.setItem('usuario', JSON.stringify(perfil));
+      return { usuario: perfil, token: session.access_token };
+    } catch (err) {
+      console.warn('Error validando sesión con Supabase:', err);
+      localStorage.removeItem('token');
+      localStorage.removeItem('usuario');
+      return { usuario: null, token: null };
     }
   },
 

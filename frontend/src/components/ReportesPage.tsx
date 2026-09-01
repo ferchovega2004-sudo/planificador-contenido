@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api, Cliente, Publicacion, TipoContenido, getFormatosDisponiblesParaUsuario } from '../services/api';
+import { toLocalDateInputString, formatDateDisplay } from '../utils/dateUtils';
 
 const ReportesPage: React.FC = () => {
   const usrActual = api.getUsuarioActual();
@@ -45,14 +46,14 @@ const ReportesPage: React.FC = () => {
       const domingo = new Date(lunes);
       domingo.setDate(lunes.getDate() + 6);
       
-      setFechaInicio(lunes.toISOString().split('T')[0]);
-      setFechaFin(domingo.toISOString().split('T')[0]);
+      setFechaInicio(toLocalDateInputString(lunes));
+      setFechaFin(toLocalDateInputString(domingo));
     } else {
       const primerDia = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
       const ultimoDia = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
       
-      setFechaInicio(primerDia.toISOString().split('T')[0]);
-      setFechaFin(ultimoDia.toISOString().split('T')[0]);
+      setFechaInicio(toLocalDateInputString(primerDia));
+      setFechaFin(toLocalDateInputString(ultimoDia));
     }
   }, [rangoTipo]);
 
@@ -135,7 +136,7 @@ const ReportesPage: React.FC = () => {
         if (marca) clienteNombre = marca.nombre;
       }
 
-      const rangoTexto = `${new Date(fechaInicio).toLocaleDateString('es-ES')} - ${new Date(fechaFin).toLocaleDateString('es-ES')}`;
+      const rangoTexto = `${formatDateDisplay(fechaInicio)} - ${formatDateDisplay(fechaFin)}`;
 
       const mapeoEstados: any = {
         'POR_GRABAR': 'Pendiente',
@@ -156,7 +157,7 @@ const ReportesPage: React.FC = () => {
       const thNotas = columnasVisibles.notas ? `<th style="width: 10%;">Notas</th>` : '';
 
       const filasHTML = publicaciones.map((pub: any) => {
-        const fechaFormateada = new Date(pub.fechaProgramada).toLocaleDateString('es-ES', {
+        const fechaFormateada = formatDateDisplay(pub.fechaPublicacion || pub.fechaProgramada, {
           weekday: 'short',
           day: 'numeric',
           month: 'short'
@@ -615,7 +616,7 @@ const ReportesPage: React.FC = () => {
                     Reporte de Publicaciones
                   </h1>
                   <p style={{ margin: 0, fontSize: '10px', color: '#4b5563' }}>
-                    <strong>Cliente:</strong> {clienteSeleccionado === 'TODOS' ? 'Todos los clientes' : (clientes.find(c => c.id === clienteSeleccionado)?.nombre || '')} | <strong>Rango:</strong> {new Date(fechaInicio || Date.now()).toLocaleDateString('es-ES')} al {new Date(fechaFin || Date.now()).toLocaleDateString('es-ES')}
+                    <strong>Cliente:</strong> {clienteSeleccionado === 'TODOS' ? 'Todos los clientes' : (clientes.find(c => c.id === clienteSeleccionado)?.nombre || '')} | <strong>Rango:</strong> {formatDateDisplay(fechaInicio || new Date())} al {formatDateDisplay(fechaFin || new Date())}
                   </p>
                 </div>
                 <div style={{ textAlign: 'right', fontSize: '8.5px', color: '#6b7280', lineHeight: '1.3' }}>
@@ -658,7 +659,7 @@ const ReportesPage: React.FC = () => {
                           {columnasVisibles.marca && <td style={{ padding: '5px 8px', border: '1px solid #e5e7eb', fontWeight: '700', color: '#111827' }}>{pub.cliente.nombre}</td>}
                           {columnasVisibles.fecha && (
                             <td style={{ padding: '5px 8px', border: '1px solid #e5e7eb', color: '#374151' }}>
-                              {new Date(pub.fechaProgramada).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} {pub.horaPublicacion ? `@ ${pub.horaPublicacion}` : ''}
+                              {formatDateDisplay(pub.fechaPublicacion || pub.fechaProgramada, { day: 'numeric', month: 'short' })} {pub.horaPublicacion ? `@ ${pub.horaPublicacion}` : ''}
                             </td>
                           )}
                           {(columnasVisibles as any).formato && (
