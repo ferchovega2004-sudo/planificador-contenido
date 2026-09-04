@@ -3,6 +3,7 @@ import './assets/main.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import ErrorBoundary from './components/ErrorBoundary'
 
 const bootstrap = async (): Promise<void> => {
   // Solo redirigir si se carga desde el protocolo local file:// (empaquetado en Electron)
@@ -33,23 +34,38 @@ const bootstrap = async (): Promise<void> => {
     }
   }
 
-  // Inicializar copia local si el Master está desconectado o si la URL no es válida
+  // Inicializar aplicación con ErrorBoundary para prevenir pantallas blancas
   const rootElement = document.getElementById('root')
   if (rootElement) {
     createRoot(rootElement).render(
       <StrictMode>
-        <App />
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
       </StrictMode>
     )
   }
 
-  // Registrar Service Worker para capacidades PWA
+  // Limpieza proactiva de Service Workers obsoletos y purga de CacheStorage
+  // para erradicar definitivamente la pantalla blanca en móviles y PC sin acción manual del usuario.
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js')
-        .then(reg => console.log('[PWA] Service Worker registrado con éxito', reg))
-        .catch(err => console.warn('[PWA] Fallo al registrar el Service Worker', err));
-    });
+    navigator.serviceWorker.getRegistrations().then((registrations) => {
+      for (const registration of registrations) {
+        registration.unregister().then((unregistered) => {
+          if (unregistered) {
+            console.log('[PWA Cleanup] Service Worker desregistrado correctamente');
+          }
+        });
+      }
+    }).catch((err) => console.warn('[PWA Cleanup] Error al desregistrar Service Workers:', err));
+  }
+
+  if ('caches' in window) {
+    caches.keys().then((names) => {
+      for (const name of names) {
+        caches.delete(name);
+      }
+    }).catch((err) => console.warn('[PWA Cleanup] Error al limpiar caches:', err));
   }
 }
 
