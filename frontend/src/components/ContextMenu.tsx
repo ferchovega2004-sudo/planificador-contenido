@@ -41,10 +41,10 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose, options }) => 
         left: `${x}px`,
         zIndex: 9999,
         minWidth: '190px',
-        backgroundColor: '#0b0a14',
-        border: '1px solid rgba(192, 132, 252, 0.25)',
+        backgroundColor: 'var(--surface-card)',
+        border: '1px solid var(--border-strong)',
         borderRadius: '6px',
-        boxShadow: '0 10px 25px rgba(0, 0, 0, 0.5), 0 0 15px rgba(192, 132, 252, 0.1)',
+        boxShadow: 'var(--shadow-md)',
         padding: '4px 0',
         fontFamily: 'Outfit, sans-serif',
         fontSize: '13px',
@@ -53,7 +53,7 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose, options }) => 
     >
       {options.map((opt, idx) => (
         <div key={idx}>
-          {opt.divider && <div style={{ height: '1px', backgroundColor: 'rgba(255, 255, 255, 0.08)', margin: '4px 0' }} />}
+          {opt.divider && <div style={{ height: '1px', backgroundColor: 'var(--surface-hover)', margin: '4px 0' }} />}
           {opt.subMenu ? (
             <div className="context-menu-item submenu-parent" style={{ position: 'relative' }}>
               <div
@@ -62,7 +62,7 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose, options }) => 
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   padding: '8px 14px',
-                  color: opt.disabled ? 'var(--text-muted)' : '#ffffff',
+                  color: opt.disabled ? 'var(--text-muted)' : 'var(--text-primary)',
                   cursor: opt.disabled ? 'not-allowed' : 'pointer',
                   fontWeight: 500
                 }}
@@ -77,11 +77,11 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose, options }) => 
                     position: 'absolute',
                     left: '100%',
                     top: '0',
-                    backgroundColor: '#0b0a14',
-                    border: '1px solid rgba(192, 132, 252, 0.25)',
+                    backgroundColor: 'var(--surface-card)',
+                    border: '1px solid var(--border-strong)',
                     borderRadius: '6px',
                     minWidth: '150px',
-                    boxShadow: '0 10px 25px rgba(0, 0, 0, 0.5)',
+                    boxShadow: 'var(--shadow-md)',
                     display: 'none',
                     padding: '4px 0'
                   }}
@@ -96,7 +96,7 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose, options }) => 
                       }}
                       style={{
                         padding: '8px 14px',
-                        color: '#ffffff',
+                        color: 'var(--text-primary)',
                         cursor: 'pointer',
                         transition: 'all 0.15s ease'
                       }}
@@ -118,7 +118,7 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, onClose, options }) => 
               }}
               style={{
                 padding: '8px 14px',
-                color: opt.disabled ? 'var(--text-muted)' : opt.className === 'delete' ? '#ef4444' : '#ffffff',
+                color: opt.disabled ? 'var(--text-muted)' : opt.className === 'delete' ? 'var(--danger)' : 'var(--text-primary)',
                 cursor: opt.disabled ? 'not-allowed' : 'pointer',
                 transition: 'all 0.15s ease',
                 fontWeight: 500

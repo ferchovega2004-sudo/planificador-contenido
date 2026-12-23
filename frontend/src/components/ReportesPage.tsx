@@ -429,7 +429,7 @@ const ReportesPage: React.FC = () => {
                     checked={rangoTipo === 'semanal'}
                     onChange={() => setRangoTipo('semanal')}
                     disabled={loading}
-                    style={{ accentColor: 'var(--neon-pink)' }}
+                    style={{ accentColor: 'var(--accent)' }}
                   />
                   Semanal
                 </label>
@@ -440,7 +440,7 @@ const ReportesPage: React.FC = () => {
                     checked={rangoTipo === 'mensual'}
                     onChange={() => setRangoTipo('mensual')}
                     disabled={loading}
-                    style={{ accentColor: 'var(--neon-pink)' }}
+                    style={{ accentColor: 'var(--accent)' }}
                   />
                   Mensual
                 </label>
@@ -479,7 +479,7 @@ const ReportesPage: React.FC = () => {
                 display: 'grid',
                 gridTemplateColumns: 'repeat(2, 1fr)',
                 gap: '8px',
-                backgroundColor: 'rgba(255, 255, 255, 0.02)',
+                backgroundColor: 'var(--surface-subtle)',
                 padding: '10px',
                 borderRadius: '6px',
                 border: '1px solid var(--border-subtle)'
@@ -519,7 +519,7 @@ const ReportesPage: React.FC = () => {
                             [colKey]: e.target.checked
                           }));
                         }}
-                        style={{ accentColor: 'var(--neon-pink)', width: '13px', height: '13px' }}
+                        style={{ accentColor: 'var(--accent)', width: '13px', height: '13px' }}
                       />
                       {labelMap[colKey]}
                     </label>
@@ -537,7 +537,7 @@ const ReportesPage: React.FC = () => {
               >
                 {loading ? (
                   <>
-                    <span className="spinner" style={{ width: '14px', height: '14px', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 1s linear infinite' }}></span>
+                    <span className="spinner" style={{ width: '14px', height: '14px', border: '2px solid rgb(255 255 255 / 0.3)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 1s linear infinite' }}></span>
                     Generando Documento...
                   </>
                 ) : (
@@ -565,13 +565,13 @@ const ReportesPage: React.FC = () => {
             background: 'var(--surface-hover)', 
             borderRadius: '16px', 
             padding: '20px', 
-            border: '1px solid rgba(192, 132, 252, 0.1)', 
+            border: '1px solid var(--border-strong)', 
             overflow: 'auto',
             maxHeight: '75vh'
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '10px' }}>
-            <span style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--neon-cyan)', letterSpacing: '1px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
+            <span style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--accent)', letterSpacing: '1px' }}>
               Vista Previa de Impresión
             </span>
             <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -581,13 +581,13 @@ const ReportesPage: React.FC = () => {
 
           {loadingPreview ? (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, minHeight: '300px', color: 'var(--text-muted)' }}>
-              <span className="spinner" style={{ width: '20px', height: '20px', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: 'var(--neon-cyan)', borderRadius: '50%', display: 'inline-block', animation: 'spin 1s linear infinite', marginRight: '8px' }}></span>
+              <span className="spinner" style={{ width: '20px', height: '20px', border: '2px solid var(--border-subtle)', borderTopColor: 'var(--accent)', borderRadius: '50%', display: 'inline-block', animation: 'spin 1s linear infinite', marginRight: '8px' }}></span>
               Cargando vista previa en tiempo real...
             </div>
           ) : previewData.length === 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', flex: 1, minHeight: '300px', border: '2px dashed rgba(255,255,255,0.06)', borderRadius: '8px', padding: '40px', textAlign: 'center' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', flex: 1, minHeight: '300px', border: '2px dashed var(--border-subtle)', borderRadius: '8px', padding: '40px', textAlign: 'center' }}>
               <span style={{ fontSize: '24px', marginBottom: '10px' }}>📄</span>
-              <strong style={{ color: '#ffffff' }}>No hay publicaciones para el rango seleccionado</strong>
+              <strong style={{ color: 'var(--text-primary)' }}>No hay publicaciones para el rango seleccionado</strong>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0' }}>Prueba seleccionando otras fechas o marcas.</p>
             </div>
           ) : (
@@ -599,7 +599,7 @@ const ReportesPage: React.FC = () => {
                 backgroundColor: '#ffffff',
                 color: '#1f2937',
                 borderRadius: '4px',
-                boxShadow: '0 8px 30px rgba(0,0,0,0.6)',
+                boxShadow: 'var(--shadow-lg)',
                 padding: '24px',
                 fontFamily: 'system-ui, -apple-system, sans-serif',
                 boxSizing: 'border-box',

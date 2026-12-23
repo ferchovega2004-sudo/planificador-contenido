@@ -38,7 +38,7 @@ export default function SearchInput({ placeholder, value, onSearch, style }: Sea
         height="14"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="#8b6e79"
+        stroke="var(--text-muted)"
         strokeWidth="2"
         style={{ marginRight: '8px', flexShrink: 0 }}
       >
@@ -65,7 +65,7 @@ export default function SearchInput({ placeholder, value, onSearch, style }: Sea
             right: focused || value ? '32px' : '32px',
             background: 'none',
             border: 'none',
-            color: '#8b6e79',
+            color: 'var(--text-muted)',
             cursor: 'pointer',
             fontSize: '12px',
             padding: '2px',
@@ -83,12 +83,12 @@ export default function SearchInput({ placeholder, value, onSearch, style }: Sea
         style={{
           position: 'absolute',
           right: '8px',
-          backgroundColor: 'rgba(216, 27, 96, 0.15)',
-          border: '1px solid rgba(216, 27, 96, 0.4)',
+          backgroundColor: 'rgb(var(--accent-rgb) / 0.15)',
+          border: '1px solid var(--border-strong)',
           borderRadius: '4px',
           padding: '2px 5px',
           fontSize: '10px',
-          color: '#d81b60',
+          color: 'var(--accent)',
           pointerEvents: 'none',
           fontFamily: 'monospace',
           fontWeight: 'bold',

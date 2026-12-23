@@ -41,18 +41,18 @@ const DashboardPage: React.FC = () => {
         justifyContent: 'center',
         alignItems: 'center',
         height: '80vh',
-        color: 'var(--neon-cyan)',
+        color: 'var(--accent)',
         fontFamily: 'Outfit, sans-serif'
       }}>
         <div className="loading-spinner" style={{
           width: '50px',
           height: '50px',
-          border: '3px solid rgba(192, 132, 252, 0.1)',
-          borderTop: '3px solid var(--neon-cyan)',
+          border: '3px solid var(--border-strong)',
+          borderTop: '3px solid var(--accent)',
           borderRadius: '50%',
           animation: 'spin 1s linear infinite',
           marginBottom: '16px',
-          boxShadow: '0 0 15px rgba(192, 132, 252, 0.3)'
+          boxShadow: 'none'
         }}></div>
         <p style={{ letterSpacing: '1px', textTransform: 'uppercase', fontSize: '12px', fontWeight: '800' }}>Iniciando Enlace de Telemetría...</p>
         <style>{`
@@ -70,11 +70,11 @@ const DashboardPage: React.FC = () => {
       <div className="dashboard-error-container" style={{
         padding: '40px',
         textAlign: 'center',
-        color: '#ff66b2',
-        border: '1px dashed rgba(255, 102, 178, 0.3)',
+        color: 'var(--danger)',
+        border: '1px dashed var(--border-strong)',
         borderRadius: '12px',
         margin: '40px',
-        backgroundColor: 'rgba(255, 102, 178, 0.02)'
+        backgroundColor: 'rgb(var(--accent-rgb) / 0.02)'
       }}>
         <h2>⚠️ Error de Telemetría</h2>
         <p>{error}</p>
@@ -99,11 +99,11 @@ const DashboardPage: React.FC = () => {
 
   // 2. Distribución por Plataforma
   const plataformasMap: Record<string, { label: string; count: number; color: string; bg: string }> = {
-    TIKTOK: { label: 'TikTok', count: 0, color: '#22d3ee', bg: 'rgba(34, 211, 238, 0.1)' },
-    INSTAGRAM: { label: 'Instagram', count: 0, color: '#c084fc', bg: 'rgba(192, 132, 252, 0.1)' },
-    YOUTUBE: { label: 'YouTube Shorts', count: 0, color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.1)' },
-    FACEBOOK: { label: 'Facebook', count: 0, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.1)' },
-    OTRO: { label: 'Otros/Web', count: 0, color: '#10b981', bg: 'rgba(16, 185, 129, 0.1)' }
+    TIKTOK: { label: 'TikTok', count: 0, color: 'var(--pl-tiktok)', bg: 'rgb(var(--pl-tiktok-rgb) / 0.14)' },
+    INSTAGRAM: { label: 'Instagram', count: 0, color: 'var(--pl-instagram)', bg: 'rgb(var(--pl-instagram-rgb) / 0.14)' },
+    YOUTUBE: { label: 'YouTube Shorts', count: 0, color: 'var(--danger)', bg: 'rgb(var(--danger-rgb) / 0.14)' },
+    FACEBOOK: { label: 'Facebook', count: 0, color: 'var(--fmt-carrusel)', bg: 'rgb(var(--fmt-carrusel-rgb) / 0.14)' },
+    OTRO: { label: 'Otros/Web', count: 0, color: 'var(--text-secondary)', bg: 'var(--surface-hover)' }
   };
 
   publicacionesFiltradas.forEach(p => {
@@ -117,11 +117,11 @@ const DashboardPage: React.FC = () => {
 
   // 2.1 Distribución por Tipo de Contenido / Formato
   const formatosMap: Record<string, { label: string; count: number; color: string; icon: string }> = {
-    REEL: { label: 'Reels (Vertical)', count: 0, color: '#c084fc', icon: '🎬' },
-    VIDEO: { label: 'Videos Largos', count: 0, color: '#a855f7', icon: '📹' },
-    FLYER: { label: 'Flyers / Posts', count: 0, color: '#38bdf8', icon: '🖼️' },
-    CARRUSEL: { label: 'Carruseles', count: 0, color: '#60a5fa', icon: '📚' },
-    PAGINA_WEB: { label: 'Páginas Web', count: 0, color: '#fbbf24', icon: '🌐' }
+    REEL: { label: 'Reels (Vertical)', count: 0, color: 'var(--fmt-reel)', icon: '🎬' },
+    VIDEO: { label: 'Videos Largos', count: 0, color: 'var(--fmt-video)', icon: '📹' },
+    FLYER: { label: 'Flyers / Posts', count: 0, color: 'var(--fmt-flyer)', icon: '🖼️' },
+    CARRUSEL: { label: 'Carruseles', count: 0, color: 'var(--fmt-carrusel)', icon: '📚' },
+    PAGINA_WEB: { label: 'Páginas Web', count: 0, color: 'var(--fmt-web)', icon: '🌐' }
   };
 
   publicacionesFiltradas.forEach(p => {
@@ -176,7 +176,7 @@ const DashboardPage: React.FC = () => {
         justifyContent: 'space-between',
         alignItems: 'center',
         marginBottom: '26px',
-        borderBottom: '1px solid rgba(192, 132, 252, 0.1)',
+        borderBottom: '1px solid var(--border-strong)',
         paddingBottom: '16px',
         flexWrap: 'wrap',
         gap: '16px'
@@ -186,7 +186,7 @@ const DashboardPage: React.FC = () => {
             margin: 0,
             fontSize: '26px',
             fontWeight: '800',
-            background: 'linear-gradient(135deg, var(--neon-cyan) 0%, #ffffff 100%)',
+            background: 'var(--text-primary)',
             WebkitBackgroundClip: 'text',
             backgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
@@ -225,13 +225,13 @@ const DashboardPage: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            background: 'rgba(192, 132, 252, 0.05)',
-            border: '1px solid rgba(192, 132, 252, 0.15)',
+            background: 'rgb(var(--accent-rgb) / 0.05)',
+            border: '1px solid var(--border-strong)',
             padding: '6px 12px',
             borderRadius: '8px',
             fontSize: '11px',
             fontWeight: '700',
-            color: 'var(--neon-cyan)',
+            color: 'var(--accent)',
             textTransform: 'uppercase',
             letterSpacing: '0.8px'
           }}>
@@ -239,8 +239,8 @@ const DashboardPage: React.FC = () => {
               width: '6px',
               height: '6px',
               borderRadius: '50%',
-              backgroundColor: 'var(--neon-cyan)',
-              boxShadow: '0 0 6px var(--neon-cyan)',
+              backgroundColor: 'var(--accent)',
+              boxShadow: 'var(--shadow-md)',
               animation: 'pulse 1.5s infinite'
             }} />
             Enlace Estable
@@ -258,7 +258,7 @@ const DashboardPage: React.FC = () => {
         {/* Total Planificado */}
         <div className="metric-card" style={{
           background: 'var(--surface-card)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          border: '1px solid var(--border-subtle)',
           borderRadius: '12px',
           padding: '20px',
           position: 'relative',
@@ -266,8 +266,8 @@ const DashboardPage: React.FC = () => {
           transition: 'all 0.3s ease'
         }}>
           <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>Planificados</div>
-          <div style={{ fontSize: '32px', fontWeight: '800', color: '#ffffff', marginTop: '8px', fontFamily: 'Orbitron, sans-serif' }}>{total}</div>
-          <div style={{ fontSize: '11px', color: 'var(--neon-cyan)', marginTop: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <div style={{ fontSize: '32px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '8px', fontFamily: 'inherit' }}>{total}</div>
+          <div style={{ fontSize: '11px', color: 'var(--accent)', marginTop: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
             <span>📊 Total según filtro actual</span>
           </div>
           <div style={{ position: 'absolute', right: '-10px', bottom: '-15px', fontSize: '70px', opacity: 0.03, fontWeight: '800' }}>Σ</div>
@@ -276,16 +276,16 @@ const DashboardPage: React.FC = () => {
         {/* Pendientes */}
         <div className="metric-card" style={{
           background: 'var(--surface-card)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderLeft: '4px solid #f59e0b',
+          border: '1px solid var(--border-subtle)',
+          borderLeft: '4px solid var(--st-pendiente)',
           borderRadius: '12px',
           padding: '20px',
           position: 'relative',
           overflow: 'hidden'
         }}>
           <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>Pendientes</div>
-          <div style={{ fontSize: '32px', fontWeight: '800', color: '#ffffff', marginTop: '8px', fontFamily: 'Orbitron, sans-serif' }}>{porGrabar}</div>
-          <div style={{ fontSize: '11px', color: '#f59e0b', marginTop: '8px' }}>
+          <div style={{ fontSize: '32px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '8px', fontFamily: 'inherit' }}>{porGrabar}</div>
+          <div style={{ fontSize: '11px', color: 'var(--st-pendiente)', marginTop: '8px' }}>
             {total > 0 ? Math.round((porGrabar / total) * 100) : 0}% del contenido planificado
           </div>
           <div style={{ position: 'absolute', right: '-5px', bottom: '-10px', fontSize: '60px', opacity: 0.03 }}>⏳</div>
@@ -294,16 +294,16 @@ const DashboardPage: React.FC = () => {
         {/* En Edición */}
         <div className="metric-card" style={{
           background: 'var(--surface-card)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderLeft: '4px solid #6366f1',
+          border: '1px solid var(--border-subtle)',
+          borderLeft: '4px solid var(--st-edicion)',
           borderRadius: '12px',
           padding: '20px',
           position: 'relative',
           overflow: 'hidden'
         }}>
           <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>En Edición</div>
-          <div style={{ fontSize: '32px', fontWeight: '800', color: '#ffffff', marginTop: '8px', fontFamily: 'Orbitron, sans-serif' }}>{edicion}</div>
-          <div style={{ fontSize: '11px', color: '#6366f1', marginTop: '8px' }}>
+          <div style={{ fontSize: '32px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '8px', fontFamily: 'inherit' }}>{edicion}</div>
+          <div style={{ fontSize: '11px', color: 'var(--st-edicion)', marginTop: '8px' }}>
             {total > 0 ? Math.round((edicion / total) * 100) : 0}% en proceso creativo
           </div>
           <div style={{ position: 'absolute', right: '-5px', bottom: '-10px', fontSize: '60px', opacity: 0.03 }}>✂️</div>
@@ -312,16 +312,16 @@ const DashboardPage: React.FC = () => {
         {/* Listos / Publicados */}
         <div className="metric-card" style={{
           background: 'var(--surface-card)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderLeft: '4px solid #10b981',
+          border: '1px solid var(--border-subtle)',
+          borderLeft: '4px solid var(--st-terminado)',
           borderRadius: '12px',
           padding: '20px',
           position: 'relative',
           overflow: 'hidden'
         }}>
           <div style={{ fontSize: '12px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: '700', letterSpacing: '0.5px' }}>Completado / Listo</div>
-          <div style={{ fontSize: '32px', fontWeight: '800', color: '#ffffff', marginTop: '8px', fontFamily: 'Orbitron, sans-serif' }}>{terminado + publicado}</div>
-          <div style={{ fontSize: '11px', color: '#10b981', marginTop: '8px' }}>
+          <div style={{ fontSize: '32px', fontWeight: '800', color: 'var(--text-primary)', marginTop: '8px', fontFamily: 'inherit' }}>{terminado + publicado}</div>
+          <div style={{ fontSize: '11px', color: 'var(--st-terminado)', marginTop: '8px' }}>
             {pctCompletado}% de publicaciones finalizadas
           </div>
           <div style={{ position: 'absolute', right: '-5px', bottom: '-10px', fontSize: '60px', opacity: 0.03 }}>✅</div>
@@ -338,13 +338,13 @@ const DashboardPage: React.FC = () => {
         {/* Gráfico 1: Anillos de Plataformas (Estilo Telemetría) */}
         <div className="chart-card" style={{
           background: 'var(--surface-card)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          border: '1px solid var(--border-subtle)',
           borderRadius: '16px',
           padding: '24px',
           display: 'flex',
           flexDirection: 'column'
         }}>
-          <h3 style={{ margin: '0 0 20px 0', fontSize: '15px', fontWeight: '800', color: '#ffffff', letterSpacing: '0.5px' }}>
+          <h3 style={{ margin: '0 0 20px 0', fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '0.5px' }}>
             Distribución por Plataforma
           </h3>
 
@@ -378,7 +378,7 @@ const DashboardPage: React.FC = () => {
                         cy="40"
                         r={ringRadius}
                         fill="transparent"
-                        stroke="rgba(255, 255, 255, 0.03)"
+                        stroke="var(--surface-hover)"
                         strokeWidth="7"
                       />
                       {/* Anillo de Color */}
@@ -394,7 +394,7 @@ const DashboardPage: React.FC = () => {
                         strokeLinecap="round"
                         style={{
                           transition: 'stroke-dashoffset 0.8s ease-out',
-                          filter: `drop-shadow(0 0 4px ${data.color}40)`
+                          filter: `drop-shadow(0 0 4px color-mix(in srgb, ${data.color} 25%, transparent))`
                         }}
                       />
                     </svg>
@@ -406,13 +406,13 @@ const DashboardPage: React.FC = () => {
                       transform: 'translate(-50%, -50%)',
                       fontSize: '14px',
                       fontWeight: '800',
-                      color: '#ffffff',
-                      fontFamily: 'Orbitron, sans-serif'
+                      color: 'var(--text-primary)',
+                      fontFamily: 'inherit'
                     }}>
                       {data.count}
                     </div>
                   </div>
-                  <span style={{ fontSize: '11px', fontWeight: '800', marginTop: '8px', color: '#ffffff', whiteSpace: 'nowrap' }}>{data.label}</span>
+                  <span style={{ fontSize: '11px', fontWeight: '800', marginTop: '8px', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>{data.label}</span>
                   <span style={{ fontSize: '9.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
                     {total > 0 ? Math.round((data.count / total) * 100) : 0}%
                   </span>
@@ -425,13 +425,13 @@ const DashboardPage: React.FC = () => {
         {/* Gráfico 2: Columnas de Estado */}
         <div className="chart-card" style={{
           background: 'var(--surface-card)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          border: '1px solid var(--border-subtle)',
           borderRadius: '16px',
           padding: '24px',
           display: 'flex',
           flexDirection: 'column'
         }}>
-          <h3 style={{ margin: '0 0 24px 0', fontSize: '15px', fontWeight: '800', color: '#ffffff', letterSpacing: '0.5px' }}>
+          <h3 style={{ margin: '0 0 24px 0', fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '0.5px' }}>
             Balance del Flujo de Producción
           </h3>
 
@@ -441,16 +441,16 @@ const DashboardPage: React.FC = () => {
             alignItems: 'flex-end',
             height: '160px',
             padding: '0 10px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            borderBottom: '1px solid var(--border-subtle)',
             marginBottom: '12px'
           }}>
             {(() => {
               const maxCount = Math.max(porGrabar, edicion, terminado, publicado, 1);
               const states = [
-                { label: 'Pendiente', count: porGrabar, color: '#f59e0b' },
-                { label: 'En edición', count: edicion, color: '#6366f1' },
-                { label: 'Terminado', count: terminado, color: '#10b981' },
-                { label: 'Publicado', count: publicado, color: '#22d3ee' }
+                { label: 'Pendiente', count: porGrabar, color: 'var(--st-pendiente)' },
+                { label: 'En edición', count: edicion, color: 'var(--st-edicion)' },
+                { label: 'Terminado', count: terminado, color: 'var(--st-terminado)' },
+                { label: 'Publicado', count: publicado, color: 'var(--st-publicado)' }
               ];
 
               return states.map((s, idx) => {
@@ -463,7 +463,7 @@ const DashboardPage: React.FC = () => {
                     flex: 1,
                     margin: '0 8px'
                   }}>
-                    <div style={{ fontSize: '11px', fontWeight: '800', color: s.color, marginBottom: '6px', fontFamily: 'Orbitron, sans-serif' }}>
+                    <div style={{ fontSize: '11px', fontWeight: '800', color: s.color, marginBottom: '6px', fontFamily: 'inherit' }}>
                       {s.count}
                     </div>
                     {/* Barra */}
@@ -476,10 +476,10 @@ const DashboardPage: React.FC = () => {
                       <div style={{
                         width: '100%',
                         height: `${heightPct}%`,
-                        background: `linear-gradient(180deg, ${s.color}60 0%, ${s.color}10 100%)`,
+                        background: `linear-gradient(180deg, color-mix(in srgb, ${s.color} 38%, transparent) 0%, color-mix(in srgb, ${s.color} 6%, transparent) 100%)`,
                         borderTop: `3.5px solid ${s.color}`,
                         borderRadius: '4px 4px 0 0',
-                        boxShadow: `0 -2px 10px ${s.color}25`,
+                        boxShadow: 'var(--shadow-md)',
                         transition: 'height 0.8s cubic-bezier(0.16, 1, 0.3, 1)'
                       }} />
                     </div>
@@ -496,13 +496,13 @@ const DashboardPage: React.FC = () => {
         {/* Gráfico 3: Distribución por Formato / Tipo de Trabajo */}
         <div className="chart-card" style={{
           background: 'var(--surface-card)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          border: '1px solid var(--border-subtle)',
           borderRadius: '16px',
           padding: '24px',
           display: 'flex',
           flexDirection: 'column'
         }}>
-          <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: '800', color: '#ffffff', letterSpacing: '0.5px' }}>
+          <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '0.5px' }}>
             Tipos de Trabajo / Formatos
           </h3>
 
@@ -512,20 +512,20 @@ const DashboardPage: React.FC = () => {
               return (
                 <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11.5px' }}>
-                    <span style={{ color: '#ffffff', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span style={{ color: 'var(--text-primary)', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span>{fData.icon}</span> {fData.label}
                     </span>
                     <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
-                      <strong style={{ color: fData.color, fontFamily: 'Orbitron, sans-serif' }}>{fData.count}</strong> ({pct}%)
+                      <strong style={{ color: fData.color, fontFamily: 'inherit' }}>{fData.count}</strong> ({pct}%)
                     </span>
                   </div>
-                  <div style={{ width: '100%', height: '5px', background: 'rgba(255,255,255,0.03)', borderRadius: '3px', overflow: 'hidden' }}>
+                  <div style={{ width: '100%', height: '5px', background: 'var(--surface-hover)', borderRadius: '3px', overflow: 'hidden' }}>
                     <div style={{
                       width: `${pct}%`,
                       height: '100%',
                       background: fData.color,
                       borderRadius: '3px',
-                      boxShadow: `0 0 6px ${fData.color}40`,
+                      boxShadow: 'none',
                       transition: 'width 0.8s ease'
                     }} />
                   </div>
@@ -545,11 +545,11 @@ const DashboardPage: React.FC = () => {
         {/* Marcas más Activas */}
         <div className="details-card" style={{
           background: 'var(--surface-card)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          border: '1px solid var(--border-subtle)',
           borderRadius: '16px',
           padding: '24px'
         }}>
-          <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: '800', color: '#ffffff' }}>
+          <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
             Marcas con Mayor Actividad
           </h3>
           {marcasStats.length === 0 ? (
@@ -564,19 +564,19 @@ const DashboardPage: React.FC = () => {
                 return (
                   <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
-                      <span style={{ fontWeight: '700', color: '#ffffff' }}>{marca.nombre}</span>
+                      <span style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{marca.nombre}</span>
                       <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                        <strong style={{ color: 'var(--neon-cyan)', fontFamily: 'Orbitron, sans-serif' }}>{marca.total}</strong> total /{' '}
-                        <strong style={{ color: '#ff66b2', fontFamily: 'Orbitron, sans-serif' }}>{marca.pendientes}</strong> pendientes
+                        <strong style={{ color: 'var(--accent)', fontFamily: 'inherit' }}>{marca.total}</strong> total /{' '}
+                        <strong style={{ color: 'var(--st-pendiente)', fontFamily: 'inherit' }}>{marca.pendientes}</strong> pendientes
                       </span>
                     </div>
                     {/* Barra de progreso */}
-                    <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.02)', borderRadius: '3px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.04)' }}>
+                    <div style={{ width: '100%', height: '6px', background: 'var(--surface-subtle)', borderRadius: '3px', overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
                       <div style={{
                         width: `${progressPct}%`,
                         height: '100%',
-                        background: 'linear-gradient(90deg, var(--cyber-blue) 0%, var(--neon-cyan) 100%)',
-                        boxShadow: '0 0 8px var(--neon-cyan)',
+                        background: 'var(--accent-fill)',
+                        boxShadow: 'var(--shadow-md)',
                         borderRadius: '3px'
                       }} />
                     </div>
@@ -590,11 +590,11 @@ const DashboardPage: React.FC = () => {
         {/* Cronograma Próximos 7 días */}
         <div className="details-card" style={{
           background: 'var(--surface-card)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          border: '1px solid var(--border-subtle)',
           borderRadius: '16px',
           padding: '24px'
         }}>
-          <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: '800', color: '#ffffff' }}>
+          <h3 style={{ margin: '0 0 16px 0', fontSize: '15px', fontWeight: '800', color: 'var(--text-primary)' }}>
             Cronograma: Entregas Semanales
           </h3>
           {proximasEntregas.length === 0 ? (
@@ -606,7 +606,7 @@ const DashboardPage: React.FC = () => {
               padding: '30px',
               color: 'var(--text-muted)',
               fontSize: '12px',
-              border: '1px dashed rgba(255,255,255,0.05)',
+              border: '1px dashed var(--border-subtle)',
               borderRadius: '8px'
             }}>
               <span>🏁 ¡Agenda al día!</span>
@@ -623,8 +623,8 @@ const DashboardPage: React.FC = () => {
                   <div key={pub.id} style={{
                     display: 'flex',
                     alignItems: 'center',
-                    background: 'rgba(255,255,255,0.01)',
-                    border: '1px solid rgba(255,255,255,0.03)',
+                    background: 'var(--surface-subtle)',
+                    border: '1px solid var(--border-subtle)',
                     borderRadius: '10px',
                     padding: '10px 14px',
                     gap: '12px'
@@ -638,30 +638,30 @@ const DashboardPage: React.FC = () => {
                       minWidth: '40px',
                       height: '40px',
                       borderRadius: '8px',
-                      border: '1px solid rgba(192, 132, 252, 0.2)',
-                      background: 'rgba(192, 132, 252, 0.04)'
+                      border: '1px solid var(--border-strong)',
+                      background: 'rgb(var(--accent-rgb) / 0.04)'
                     }}>
-                      <span style={{ fontSize: '14px', fontWeight: '800', color: '#ffffff', lineHeight: '1' }}>{day}</span>
-                      <span style={{ fontSize: '8px', color: 'var(--neon-cyan)', fontWeight: '800', marginTop: '2px' }}>{monthName}</span>
+                      <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', lineHeight: '1' }}>{day}</span>
+                      <span style={{ fontSize: '8px', color: 'var(--accent)', fontWeight: '800', marginTop: '2px' }}>{monthName}</span>
                     </div>
 
                     {/* Texto */}
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <h4 style={{ margin: 0, fontSize: '12px', fontWeight: '800', color: '#ffffff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <h4 style={{ margin: 0, fontSize: '12px', fontWeight: '800', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {pub.titulo}
                       </h4>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', fontSize: '10.5px' }}>
                         <span style={{
-                          backgroundColor: 'rgba(255,255,255,0.05)',
+                          backgroundColor: 'var(--surface-hover)',
                           padding: '1px 5px',
                           borderRadius: '4px',
                           fontWeight: '700',
-                          color: '#ffffff'
+                          color: 'var(--text-primary)'
                         }}>
                           {pub.cliente?.nombre || 'Marca'}
                         </span>
                         <span style={{
-                          color: pub.estado === 'POR_GRABAR' ? '#c084fc' : '#6366f1',
+                          color: pub.estado === 'POR_GRABAR' ? 'var(--st-pendiente)' : 'var(--st-edicion)',
                           fontWeight: '800'
                         }}>
                           ● {pub.estado === 'POR_GRABAR' ? 'GRABACIÓN PENDIENTE' : 'EDICIÓN'}

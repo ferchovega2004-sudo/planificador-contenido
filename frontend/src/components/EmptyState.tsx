@@ -84,7 +84,7 @@ export default function EmptyState({
         style={{
           fontSize: '16px',
           fontWeight: 600,
-          color: '#ffffff',
+          color: 'var(--text-primary)',
           margin: '0 0 8px 0',
         }}
       >
@@ -93,7 +93,7 @@ export default function EmptyState({
       <p
         style={{
           fontSize: '14px',
-          color: '#cbd5e1',
+          color: 'var(--text-secondary)',
           maxWidth: '440px',
           margin: '0 0 24px 0',
           lineHeight: '1.5',

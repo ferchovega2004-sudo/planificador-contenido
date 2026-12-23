@@ -33,7 +33,9 @@ export class ErrorBoundary extends Component<Props, State> {
   private handleHardReset = async (): Promise<void> => {
     try {
       // Limpiar almacenamiento local
+      const tema = localStorage.getItem('tema');
       localStorage.clear();
+      if (tema) localStorage.setItem('tema', tema);
       sessionStorage.clear();
 
       // Desregistrar Service Workers
@@ -69,8 +71,8 @@ export class ErrorBoundary extends Component<Props, State> {
             justifyContent: 'center',
             minHeight: '100vh',
             width: '100vw',
-            background: 'radial-gradient(circle at center, #100f24 0%, #050409 100%)',
-            color: '#ffffff',
+            background: 'var(--surface-base)',
+            color: 'var(--text-primary)',
             fontFamily: 'Outfit, sans-serif',
             padding: '20px',
             boxSizing: 'border-box',
@@ -80,11 +82,11 @@ export class ErrorBoundary extends Component<Props, State> {
             style={{
               maxWidth: '520px',
               width: '100%',
-              backgroundColor: '#0b0a14',
-              border: '1px solid rgba(236, 72, 153, 0.3)',
+              backgroundColor: 'var(--surface-card)',
+              border: '1px solid var(--border-strong)',
               borderRadius: '16px',
               padding: '36px',
-              boxShadow: '0 0 35px rgba(236, 72, 153, 0.15)',
+              boxShadow: 'none',
               textAlign: 'center',
               display: 'flex',
               flexDirection: 'column',
@@ -96,8 +98,8 @@ export class ErrorBoundary extends Component<Props, State> {
                 width: '60px',
                 height: '60px',
                 borderRadius: '50%',
-                backgroundColor: 'rgba(239, 68, 68, 0.12)',
-                border: '1px solid rgba(239, 68, 68, 0.4)',
+                backgroundColor: 'rgb(var(--danger-rgb) / 0.12)',
+                border: '1px solid rgb(var(--danger-rgb) / 0.4)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -115,7 +117,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   fontSize: '22px',
                   fontWeight: 800,
                   letterSpacing: '-0.5px',
-                  color: '#ffffff',
+                  color: 'var(--text-primary)',
                 }}
               >
                 Inconveniente al Cargar la Interfaz
@@ -124,7 +126,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 style={{
                   margin: 0,
                   fontSize: '13px',
-                  color: '#8b899c',
+                  color: 'var(--text-muted)',
                   lineHeight: '1.5',
                 }}
               >
@@ -135,12 +137,12 @@ export class ErrorBoundary extends Component<Props, State> {
             {this.state.error && (
               <div
                 style={{
-                  backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  backgroundColor: 'var(--surface-input)',
+                  border: '1px solid var(--border-subtle)',
                   borderRadius: '8px',
                   padding: '12px 14px',
                   fontSize: '12px',
-                  color: '#ec4899',
+                  color: 'var(--danger)',
                   fontFamily: 'monospace',
                   textAlign: 'left',
                   overflowX: 'auto',
@@ -164,9 +166,9 @@ export class ErrorBoundary extends Component<Props, State> {
                 onClick={this.handleReload}
                 style={{
                   padding: '12px 20px',
-                  backgroundColor: 'rgba(192, 132, 252, 0.15)',
-                  border: '1px solid var(--neon-cyan, #c084fc)',
-                  color: 'var(--neon-cyan, #c084fc)',
+                  backgroundColor: 'rgb(var(--accent-rgb) / 0.15)',
+                  border: '1px solid var(--accent)',
+                  color: 'var(--accent)',
                   borderRadius: '8px',
                   fontWeight: 700,
                   fontSize: '13px',
@@ -184,8 +186,8 @@ export class ErrorBoundary extends Component<Props, State> {
                 style={{
                   padding: '12px 20px',
                   backgroundColor: 'transparent',
-                  border: '1px solid rgba(255, 255, 255, 0.12)',
-                  color: '#cbd5e1',
+                  border: '1px solid var(--border-subtle)',
+                  color: 'var(--text-secondary)',
                   borderRadius: '8px',
                   fontWeight: 600,
                   fontSize: '12px',

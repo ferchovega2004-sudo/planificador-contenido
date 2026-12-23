@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
 import { api } from '../services/api';
+import ThemeToggle from './ThemeToggle';
+import { Tema } from '../utils/theme';
 
 interface LoginPageProps {
   onLoginSuccess: () => void;
+  tema: Tema;
+  onToggleTema: () => void;
 }
 
-const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
+const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, tema, onToggleTema }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -39,17 +43,20 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       justifyContent: 'center',
       width: '100vw',
       height: '100vh',
-      background: 'radial-gradient(circle at center, #100f24 0%, #050409 100%)',
+      background: 'var(--surface-base)',
       fontFamily: 'Outfit, sans-serif'
     }}>
+      <div style={{ position: 'fixed', top: '16px', right: '16px' }}>
+        <ThemeToggle tema={tema} onToggle={onToggleTema} compacto />
+      </div>
       <div className="login-card" style={{
         width: '100%',
         maxWidth: '400px',
         padding: '40px',
-        backgroundColor: '#0b0a14',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        backgroundColor: 'var(--surface-card)',
+        border: '1px solid var(--border-subtle)',
         borderRadius: '16px',
-        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5)',
+        boxShadow: 'var(--shadow-lg)',
         display: 'flex',
         flexDirection: 'column',
         gap: '24px'
@@ -58,7 +65,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
           <h2 style={{
             fontSize: '24px',
             fontWeight: 800,
-            color: '#ffffff',
+            color: 'var(--text-primary)',
             margin: '0 0 8px 0',
             letterSpacing: '-0.5px'
           }}>
@@ -75,9 +82,9 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
         {error && (
           <div style={{
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(239, 68, 68, 0.2)',
-            color: '#ef4444',
+            backgroundColor: 'rgb(var(--danger-rgb) / 0.1)',
+            border: '1px solid rgb(var(--danger-rgb) / 0.2)',
+            color: 'var(--danger)',
             padding: '12px 16px',
             borderRadius: '8px',
             fontSize: '13px',
@@ -116,10 +123,10 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
               style={{
                 width: '100%',
                 padding: '10px 14px',
-                backgroundColor: '#121124',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                backgroundColor: 'var(--surface-input)',
+                border: '1px solid var(--border-subtle)',
                 borderRadius: '8px',
-                color: '#ffffff',
+                color: 'var(--text-primary)',
                 fontSize: '13px',
                 outline: 'none',
                 transition: 'all 0.2s ease'
@@ -149,10 +156,10 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 style={{
                   width: '100%',
                   padding: '10px 36px 10px 14px',
-                  backgroundColor: '#121124',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  backgroundColor: 'var(--surface-input)',
+                  border: '1px solid var(--border-subtle)',
                   borderRadius: '8px',
-                  color: '#ffffff',
+                  color: 'var(--text-primary)',
                   fontSize: '13px',
                   outline: 'none',
                   transition: 'all 0.2s ease'

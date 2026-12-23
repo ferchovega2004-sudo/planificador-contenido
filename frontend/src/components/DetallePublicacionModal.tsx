@@ -342,15 +342,15 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
 
     return (
       <div className="checklist-container" style={{
-        background: 'rgba(255, 255, 255, 0.02)',
-        border: '1px solid rgba(192, 132, 252, 0.12)',
+        background: 'var(--surface-subtle)',
+        border: '1px solid var(--border-strong)',
         borderRadius: '12px',
         padding: '16px',
         marginBottom: '20px',
-        boxShadow: '0 4px 10px rgba(0,0,0,0.2)'
+        boxShadow: 'var(--shadow-md)'
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-          <h4 style={{ margin: 0, fontSize: '12.5px', fontWeight: '800', color: '#ffffff', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+          <h4 style={{ margin: 0, fontSize: '12.5px', fontWeight: '800', color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
             📋 Checklist de Producción
           </h4>
           <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -360,17 +360,17 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
 
         {/* Barra de progreso */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-          <div style={{ flex: 1, height: '6px', background: 'rgba(255, 255, 255, 0.03)', borderRadius: '3px', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.04)' }}>
+          <div style={{ flex: 1, height: '6px', background: 'var(--surface-hover)', borderRadius: '3px', overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
             <div style={{
               width: `${progress}%`,
               height: '100%',
-              background: 'linear-gradient(90deg, var(--cyber-blue) 0%, var(--neon-cyan) 100%)',
-              boxShadow: '0 0 6px var(--neon-cyan)',
+              background: 'var(--accent-fill)',
+              boxShadow: 'var(--shadow-md)',
               borderRadius: '3px',
               transition: 'width 0.3s ease'
             }} />
           </div>
-          <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--neon-cyan)', fontFamily: 'Orbitron, sans-serif', width: '32px', textAlign: 'right' }}>
+          <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--accent)', fontFamily: 'inherit', width: '32px', textAlign: 'right' }}>
             {progress}%
           </span>
         </div>
@@ -382,9 +382,9 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
             flexDirection: 'column',
             alignItems: 'center',
             padding: '16px 8px',
-            border: '1px dashed rgba(192, 132, 252, 0.2)',
+            border: '1px dashed var(--border-strong)',
             borderRadius: '8px',
-            background: 'rgba(255, 255, 255, 0.01)',
+            background: 'var(--surface-subtle)',
             marginBottom: '12px'
           }}>
             <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px', textAlign: 'center' }}>
@@ -419,8 +419,8 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '6px 10px',
-              background: 'rgba(255, 255, 255, 0.01)',
-              border: '1px solid rgba(255, 255, 255, 0.02)',
+              background: 'var(--surface-subtle)',
+              border: '1px solid var(--border-subtle)',
               borderRadius: '6px'
             }}>
               <div 
@@ -441,12 +441,12 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                   disabled={readOnly}
                   style={{
                     cursor: readOnly ? 'default' : 'pointer',
-                    accentColor: 'var(--neon-cyan)'
+                    accentColor: 'var(--accent)'
                   }}
                 />
                 <span style={{
                   fontSize: '11.5px',
-                  color: item.completado ? 'var(--text-muted)' : '#ffffff',
+                  color: item.completado ? 'var(--text-muted)' : 'var(--text-primary)',
                   textDecoration: item.completado ? 'line-through' : 'none',
                   textOverflow: 'ellipsis',
                   overflow: 'hidden',
@@ -464,7 +464,7 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: 'rgba(255, 255, 255, 0.4)',
+                    color: 'var(--text-muted)',
                     cursor: 'pointer',
                     fontSize: '14px',
                     padding: '0 4px',
@@ -491,10 +491,10 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                 flex: 1,
                 fontSize: '11px',
                 padding: '6px 10px',
-                background: 'rgba(0, 0, 0, 0.2)',
-                border: '1px solid rgba(255,255,255,0.08)',
+                background: 'var(--surface-input)',
+                border: '1px solid var(--border-subtle)',
                 borderRadius: '6px',
-                color: '#ffffff'
+                color: 'var(--text-primary)'
               }}
             />
             <button
@@ -505,8 +505,8 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                 padding: '0 12px',
                 whiteSpace: 'nowrap',
                 fontWeight: '800',
-                border: '1px solid rgba(192, 132, 252, 0.3)',
-                color: 'var(--neon-cyan)'
+                border: '1px solid var(--border-strong)',
+                color: 'var(--accent)'
               }}
             >
               + Añadir
@@ -554,12 +554,12 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
         {esMovil && (
           <div className="modal-mobile-tabs" style={{
             display: 'flex',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            borderBottom: '1px solid var(--border-subtle)',
             marginBottom: '16px',
             overflowX: 'auto',
             gap: '4px',
             padding: '0 16px',
-            backgroundColor: 'rgba(255, 255, 255, 0.01)'
+            backgroundColor: 'var(--surface-subtle)'
           }}>
             <button
               type="button"
@@ -569,12 +569,12 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                 flex: 1,
                 background: 'none',
                 border: 'none',
-                color: activeModalTab === 'general' ? 'var(--neon-cyan)' : 'var(--text-muted)',
+                color: activeModalTab === 'general' ? 'var(--accent)' : 'var(--text-muted)',
                 fontWeight: '800',
                 fontSize: '11px',
                 textTransform: 'uppercase',
                 padding: '12px 8px',
-                borderBottom: activeModalTab === 'general' ? '2.5px solid var(--neon-cyan)' : '2.5px solid transparent',
+                borderBottom: activeModalTab === 'general' ? '2.5px solid var(--accent)' : '2.5px solid transparent',
                 cursor: 'pointer',
                 textAlign: 'center',
                 whiteSpace: 'nowrap',
@@ -591,12 +591,12 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                 flex: 1,
                 background: 'none',
                 border: 'none',
-                color: activeModalTab === 'guion' ? 'var(--neon-cyan)' : 'var(--text-muted)',
+                color: activeModalTab === 'guion' ? 'var(--accent)' : 'var(--text-muted)',
                 fontWeight: '800',
                 fontSize: '11px',
                 textTransform: 'uppercase',
                 padding: '12px 8px',
-                borderBottom: activeModalTab === 'guion' ? '2.5px solid var(--neon-cyan)' : '2.5px solid transparent',
+                borderBottom: activeModalTab === 'guion' ? '2.5px solid var(--accent)' : '2.5px solid transparent',
                 cursor: 'pointer',
                 textAlign: 'center',
                 whiteSpace: 'nowrap',
@@ -613,12 +613,12 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                 flex: 1,
                 background: 'none',
                 border: 'none',
-                color: activeModalTab === 'checklist' ? 'var(--neon-cyan)' : 'var(--text-muted)',
+                color: activeModalTab === 'checklist' ? 'var(--accent)' : 'var(--text-muted)',
                 fontWeight: '800',
                 fontSize: '11px',
                 textTransform: 'uppercase',
                 padding: '12px 8px',
-                borderBottom: activeModalTab === 'checklist' ? '2.5px solid var(--neon-cyan)' : '2.5px solid transparent',
+                borderBottom: activeModalTab === 'checklist' ? '2.5px solid var(--accent)' : '2.5px solid transparent',
                 cursor: 'pointer',
                 textAlign: 'center',
                 whiteSpace: 'nowrap',
@@ -635,12 +635,12 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                 flex: 1,
                 background: 'none',
                 border: 'none',
-                color: activeModalTab === 'recursos' ? 'var(--neon-cyan)' : 'var(--text-muted)',
+                color: activeModalTab === 'recursos' ? 'var(--accent)' : 'var(--text-muted)',
                 fontWeight: '800',
                 fontSize: '11px',
                 textTransform: 'uppercase',
                 padding: '12px 8px',
-                borderBottom: activeModalTab === 'recursos' ? '2.5px solid var(--neon-cyan)' : '2.5px solid transparent',
+                borderBottom: activeModalTab === 'recursos' ? '2.5px solid var(--accent)' : '2.5px solid transparent',
                 cursor: 'pointer',
                 textAlign: 'center',
                 whiteSpace: 'nowrap',
@@ -657,12 +657,12 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                 flex: 1,
                 background: 'none',
                 border: 'none',
-                color: activeModalTab === 'preview' ? 'var(--neon-cyan)' : 'var(--text-muted)',
+                color: activeModalTab === 'preview' ? 'var(--accent)' : 'var(--text-muted)',
                 fontWeight: '800',
                 fontSize: '11px',
                 textTransform: 'uppercase',
                 padding: '12px 8px',
-                borderBottom: activeModalTab === 'preview' ? '2.5px solid var(--neon-cyan)' : '2.5px solid transparent',
+                borderBottom: activeModalTab === 'preview' ? '2.5px solid var(--accent)' : '2.5px solid transparent',
                 cursor: 'pointer',
                 textAlign: 'center',
                 whiteSpace: 'nowrap',
@@ -815,8 +815,8 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                                 width: '8px',
                                 height: '8px',
                                 borderRadius: '50%',
-                                backgroundColor: estado === 'POR_GRABAR' ? '#f59e0b' : estado === 'EDICION' ? '#6366f1' : estado === 'TERMINADO' ? '#10b981' : '#22d3ee',
-                                boxShadow: `0 0 8px ${estado === 'POR_GRABAR' ? '#f59e0b' : estado === 'EDICION' ? '#6366f1' : estado === 'TERMINADO' ? '#10b981' : '#22d3ee'}`,
+                                backgroundColor: estado === 'POR_GRABAR' ? 'var(--st-pendiente)' : estado === 'EDICION' ? 'var(--st-edicion)' : estado === 'TERMINADO' ? 'var(--st-terminado)' : 'var(--st-publicado)',
+                                boxShadow: 'none',
                                 display: 'inline-block',
                                 transition: 'all 0.3s ease'
                               }} />
@@ -1144,8 +1144,8 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                               width: '8px',
                               height: '8px',
                               borderRadius: '50%',
-                              backgroundColor: estado === 'POR_GRABAR' ? '#f59e0b' : estado === 'EDICION' ? '#6366f1' : estado === 'TERMINADO' ? '#10b981' : '#22d3ee',
-                              boxShadow: `0 0 8px ${estado === 'POR_GRABAR' ? '#f59e0b' : estado === 'EDICION' ? '#6366f1' : estado === 'TERMINADO' ? '#10b981' : '#22d3ee'}`,
+                              backgroundColor: estado === 'POR_GRABAR' ? 'var(--st-pendiente)' : estado === 'EDICION' ? 'var(--st-edicion)' : estado === 'TERMINADO' ? 'var(--st-terminado)' : 'var(--st-publicado)',
+                              boxShadow: 'none',
                               display: 'inline-block',
                               transition: 'all 0.3s ease'
                             }} />
@@ -1239,7 +1239,7 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                     )}
                   </div>
                   {miniaturaUrl && miniaturaUrl.startsWith('http') && (
-                    <div style={{ marginTop: '8px', border: '1px solid rgba(192, 132, 252, 0.25)', borderRadius: '8px', overflow: 'hidden', width: '130px', height: '73px', background: '#000000', boxShadow: '0 4px 10px rgba(0,0,0,0.5)' }}>
+                    <div style={{ marginTop: '8px', border: '1px solid var(--border-strong)', borderRadius: '8px', overflow: 'hidden', width: '130px', height: '73px', background: '#000000', boxShadow: 'var(--shadow-md)' }}>
                       <img
                         src={miniaturaUrl}
                         alt="Miniatura Preview"
@@ -1266,19 +1266,19 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
 
               {/* Columna Derecha: Editor de Guion / Previsualizador */}
               <div className="form-column-right" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                <div className="desktop-tabs" style={{ display: 'flex', gap: '8px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '10px', marginBottom: '14px' }}>
+                <div className="desktop-tabs" style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px', marginBottom: '14px' }}>
                   <button
                     type="button"
                     onClick={() => setDesktopTab('guion')}
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: desktopTab === 'guion' ? 'var(--neon-cyan)' : 'var(--text-muted)',
+                      color: desktopTab === 'guion' ? 'var(--accent)' : 'var(--text-muted)',
                       fontWeight: '800',
                       fontSize: '11px',
                       textTransform: 'uppercase',
                       padding: '6px 12px',
-                      borderBottom: desktopTab === 'guion' ? '2.5px solid var(--neon-cyan)' : '2.5px solid transparent',
+                      borderBottom: desktopTab === 'guion' ? '2.5px solid var(--accent)' : '2.5px solid transparent',
                       cursor: 'pointer',
                       transition: 'all 0.2s ease'
                     }}
@@ -1291,12 +1291,12 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: desktopTab === 'preview' ? 'var(--neon-cyan)' : 'var(--text-muted)',
+                      color: desktopTab === 'preview' ? 'var(--accent)' : 'var(--text-muted)',
                       fontWeight: '800',
                       fontSize: '11px',
                       textTransform: 'uppercase',
                       padding: '6px 12px',
-                      borderBottom: desktopTab === 'preview' ? '2.5px solid var(--neon-cyan)' : '2.5px solid transparent',
+                      borderBottom: desktopTab === 'preview' ? '2.5px solid var(--accent)' : '2.5px solid transparent',
                       cursor: 'pointer',
                       transition: 'all 0.2s ease'
                     }}
@@ -1347,7 +1347,7 @@ const DetallePublicacionModal: React.FC<DetallePublicacionModalProps> = ({
                           • List
                         </button>
                         <span style={{ flex: 1 }}></span>
-                        <span style={{ fontSize: '10px', color: '#9ca3af' }}>Edición Directa</span>
+                        <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Edición Directa</span>
                       </div>
                     )}
 

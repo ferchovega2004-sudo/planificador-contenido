@@ -151,9 +151,9 @@ const PapeleraTab: React.FC = () => {
                           onClick={() => handleRestaurarCliente(c.id, c.nombre)}
                           className="btn-action"
                           style={{
-                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                            color: '#10b981',
-                            border: '1px solid rgba(16, 185, 129, 0.25)',
+                            backgroundColor: 'rgb(var(--st-terminado-rgb) / 0.1)',
+                            color: 'var(--st-terminado)',
+                            border: '1px solid rgb(var(--st-terminado-rgb) / 0.25)',
                             padding: '4px 12px',
                             borderRadius: '6px',
                             cursor: 'pointer',
@@ -213,9 +213,9 @@ const PapeleraTab: React.FC = () => {
                           onClick={() => handleRestaurarUsuario(usr.id, usr.nombre)}
                           className="btn-action"
                           style={{
-                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                            color: '#10b981',
-                            border: '1px solid rgba(16, 185, 129, 0.25)',
+                            backgroundColor: 'rgb(var(--st-terminado-rgb) / 0.1)',
+                            color: 'var(--st-terminado)',
+                            border: '1px solid rgb(var(--st-terminado-rgb) / 0.25)',
                             padding: '4px 12px',
                             borderRadius: '6px',
                             cursor: 'pointer',

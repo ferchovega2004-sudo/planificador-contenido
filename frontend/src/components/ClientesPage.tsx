@@ -163,8 +163,8 @@ const ClientesPage: React.FC = () => {
                       key={c.id} 
                       className="cliente-mobile-card"
                       style={{
-                        backgroundColor: 'rgba(255, 255, 255, 0.02)',
-                        border: '1px solid rgba(192, 132, 252, 0.12)',
+                        backgroundColor: 'var(--surface-subtle)',
+                        border: '1px solid var(--border-strong)',
                         borderRadius: '12px',
                         padding: '16px',
                         display: 'flex',
@@ -173,13 +173,13 @@ const ClientesPage: React.FC = () => {
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '14.5px', fontWeight: '800', color: '#ffffff' }}>{c.nombre}</span>
-                        <span style={{ fontSize: '10px', color: 'var(--neon-pink)', fontWeight: '800', backgroundColor: 'rgba(236, 72, 153, 0.12)', border: '1px solid rgba(236, 72, 153, 0.25)', padding: '2px 8px', borderRadius: '20px' }}>#{c.id}</span>
+                        <span style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-primary)' }}>{c.nombre}</span>
+                        <span style={{ fontSize: '10px', color: 'var(--accent)', fontWeight: '800', backgroundColor: 'rgb(var(--accent-rgb) / 0.12)', border: '1px solid var(--border-strong)', padding: '2px 8px', borderRadius: '20px' }}>#{c.id}</span>
                       </div>
                       <div className="text-muted" style={{ fontSize: '12.5px', whiteSpace: 'pre-wrap', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
                         {c.contenido || 'Sin contenido especificado'}
                       </div>
-                      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '6px', borderTop: '1px solid rgba(255, 255, 255, 0.05)', paddingTop: '10px' }}>
+                      <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '6px', borderTop: '1px solid var(--border-subtle)', paddingTop: '10px' }}>
                         <button
                           type="button"
                           onClick={() => {
@@ -305,11 +305,11 @@ const ClientesPage: React.FC = () => {
                       placeholder="Ej: Publicidad de calzado, videos cortos..."
                       rows={4}
                       style={{
-                        backgroundColor: '#160e11',
-                        border: '1px solid #3b232c',
+                        backgroundColor: 'var(--surface-input)',
+                        border: '1px solid var(--border-strong)',
                         borderRadius: '8px',
                         padding: '10px 14px',
-                        color: '#ffffff',
+                        color: 'var(--text-primary)',
                         fontSize: '13px',
                         outline: 'none',
                         fontFamily: 'inherit'
@@ -356,11 +356,11 @@ const ClientesPage: React.FC = () => {
                       placeholder="Describe lo que se trabaja para este negocio..."
                       rows={4}
                       style={{
-                        backgroundColor: '#160e11',
-                        border: '1px solid #3b232c',
+                        backgroundColor: 'var(--surface-input)',
+                        border: '1px solid var(--border-strong)',
                         borderRadius: '8px',
                         padding: '10px 14px',
-                        color: '#ffffff',
+                        color: 'var(--text-primary)',
                         fontSize: '13px',
                         outline: 'none',
                         fontFamily: 'inherit'
@@ -410,11 +410,11 @@ const ClientesPage: React.FC = () => {
                   placeholder="Describe lo que se trabaja para este negocio..."
                   rows={4}
                   style={{
-                    backgroundColor: '#160e11',
-                    border: '1px solid #3b232c',
+                    backgroundColor: 'var(--surface-input)',
+                    border: '1px solid var(--border-strong)',
                     borderRadius: '8px',
                     padding: '10px 14px',
-                    color: '#ffffff',
+                    color: 'var(--text-primary)',
                     fontSize: '13px',
                     outline: 'none',
                     fontFamily: 'inherit'
@@ -458,15 +458,15 @@ const ClientesPage: React.FC = () => {
             width: '56px',
             height: '56px',
             borderRadius: '50%',
-            background: 'linear-gradient(135deg, var(--neon-pink) 0%, var(--neon-cyan) 100%)',
-            color: '#ffffff',
+            background: 'var(--accent-fill)',
+            color: 'var(--on-accent)',
             border: 'none',
             fontSize: '28px',
             fontWeight: 'normal',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 4px 15px rgba(192, 132, 252, 0.4)',
+            boxShadow: 'var(--shadow-md)',
             zIndex: 80,
             cursor: 'pointer',
             transition: 'transform 0.2s ease'

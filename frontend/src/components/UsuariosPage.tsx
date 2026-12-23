@@ -46,7 +46,7 @@ const UsuariosPage: React.FC = () => {
   const [guardandoFormatos, setGuardandoFormatos] = useState(false);
 
   const getPasswordStrength = (pass: string) => {
-    if (pass.length < 6) return { label: 'Muy corta', color: '#ef4444' };
+    if (pass.length < 6) return { label: 'Muy corta', color: 'var(--danger)' };
     const hasLetters = /[a-zA-Z]/.test(pass);
     const hasNums = /\d/.test(pass);
     const hasSpecial = /[^a-zA-Z0-9]/.test(pass);
@@ -57,9 +57,9 @@ const UsuariosPage: React.FC = () => {
     if (hasNums) score++;
     if (hasSpecial) score++;
     
-    if (score <= 1) return { label: 'Débil ⚠️', color: '#f59e0b' };
-    if (score === 2 || score === 3) return { label: 'Media 👍', color: '#3b82f6' };
-    return { label: 'Fuerte 💪', color: '#10b981' };
+    if (score <= 1) return { label: 'Débil ⚠️', color: 'var(--st-pendiente)' };
+    if (score === 2 || score === 3) return { label: 'Media 👍', color: 'var(--st-edicion)' };
+    return { label: 'Fuerte 💪', color: 'var(--st-terminado)' };
   };
 
   const cargarUsuarios = async () => {
@@ -301,10 +301,10 @@ const UsuariosPage: React.FC = () => {
                 {listToRender.map((usr) => (
                   <tr key={usr.id}>
                     <td>
-                      <div style={{ fontWeight: '700', color: '#ffffff' }}>{usr.nombre}</div>
+                      <div style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{usr.nombre}</div>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>@{usr.username}</div>
                       {usr.rol !== 'ADMIN' && (
-                        <div style={{ fontSize: '10.5px', color: 'var(--neon-cyan)', marginTop: '4px' }}>
+                        <div style={{ fontSize: '10.5px', color: 'var(--accent)', marginTop: '4px' }}>
                           🏷️ Marcas: {marcasPermitidasMap[usr.id]?.join(', ') || 'Todas / Ninguna'}
                         </div>
                       )}
@@ -318,9 +318,9 @@ const UsuariosPage: React.FC = () => {
                         borderRadius: '6px',
                         fontSize: '11px',
                         fontWeight: '700',
-                        backgroundColor: usr.rol === 'ADMIN' ? 'rgba(236, 72, 153, 0.15)' : 'rgba(56, 189, 248, 0.15)',
-                        color: usr.rol === 'ADMIN' ? 'var(--neon-pink)' : 'var(--neon-cyan)',
-                        border: usr.rol === 'ADMIN' ? '1px solid rgba(236, 72, 153, 0.3)' : '1px solid rgba(56, 189, 248, 0.3)'
+                        backgroundColor: usr.rol === 'ADMIN' ? 'rgb(var(--accent-rgb) / 0.15)' : 'rgb(var(--fmt-flyer-rgb) / 0.15)',
+                        color: 'var(--accent)',
+                        border: usr.rol === 'ADMIN' ? '1px solid var(--border-strong)' : '1px solid rgb(var(--fmt-flyer-rgb) / 0.3)'
                       }}>
                         {usr.rol === 'ADMIN' && '👑 Administrador'}
                         {usr.rol === 'USER' && '📋 Operativo'}
@@ -330,7 +330,7 @@ const UsuariosPage: React.FC = () => {
                     </td>
                     <td>
                       {usr.rol === 'ADMIN' ? (
-                        <span style={{ fontSize: '11px', color: 'var(--neon-pink)', fontWeight: '700' }}>
+                        <span style={{ fontSize: '11px', color: 'var(--accent)', fontWeight: '700' }}>
                           ⭐ Acceso Irrestricto
                         </span>
                       ) : (
@@ -344,9 +344,9 @@ const UsuariosPage: React.FC = () => {
                                   fontSize: '10px',
                                   padding: '2px 6px',
                                   borderRadius: '4px',
-                                  backgroundColor: f === 'PAGINA_WEB' ? 'rgba(251, 191, 36, 0.15)' : (f === 'REEL' || f === 'VIDEO' ? 'rgba(192, 132, 252, 0.15)' : 'rgba(56, 189, 248, 0.15)'),
-                                  color: f === 'PAGINA_WEB' ? '#fbbf24' : (f === 'REEL' || f === 'VIDEO' ? '#c084fc' : '#38bdf8'),
-                                  border: '1px solid rgba(255, 255, 255, 0.08)'
+                                  backgroundColor: f === 'PAGINA_WEB' ? 'rgb(var(--fmt-web-rgb) / 0.15)' : (f === 'REEL' || f === 'VIDEO' ? 'rgb(var(--fmt-reel-rgb) / 0.15)' : 'rgb(var(--fmt-flyer-rgb) / 0.15)'),
+                                  color: f === 'PAGINA_WEB' ? 'var(--fmt-web)' : (f === 'REEL' || f === 'VIDEO' ? 'var(--fmt-reel)' : 'var(--fmt-flyer)'),
+                                  border: '1px solid var(--border-subtle)'
                                 }}
                               >
                                 {def?.icon} {def?.id}
@@ -395,7 +395,7 @@ const UsuariosPage: React.FC = () => {
                         <button
                           type="button"
                           className="btn-secondary"
-                          style={{ fontSize: '11px', padding: '4px 8px', color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.3)' }}
+                          style={{ fontSize: '11px', padding: '4px 8px', color: 'var(--danger)', borderColor: 'rgb(var(--danger-rgb) / 0.3)' }}
                           onClick={() => handleEliminarClick(usr.id)}
                           title="Desactivar usuario"
                         >
@@ -507,7 +507,7 @@ const UsuariosPage: React.FC = () => {
               <div className="form-group" style={{ marginTop: '8px' }}>
                 <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span>Tipo de Trabajo / Formatos Asignados</span>
-                  <span style={{ fontSize: '10px', color: 'var(--neon-cyan)' }}>Selección granular</span>
+                  <span style={{ fontSize: '10px', color: 'var(--accent)' }}>Selección granular</span>
                 </label>
 
                 {/* Presets Rápidos */}
@@ -528,16 +528,16 @@ const UsuariosPage: React.FC = () => {
 
                 {/* Matriz de Checkboxes por Formato */}
                 <div style={{
-                  border: '1px solid #3b232c',
+                  border: '1px solid var(--border-strong)',
                   padding: '8px',
                   borderRadius: '8px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '6px',
-                  backgroundColor: '#160e11'
+                  backgroundColor: 'var(--surface-input)'
                 }}>
                   {FORMATOS_DISPONIBLES.map((f) => (
-                    <label key={f.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', cursor: 'pointer', color: '#cbd5e1' }}>
+                    <label key={f.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', cursor: 'pointer', color: 'var(--text-secondary)' }}>
                       <input
                         type="checkbox"
                         checked={formatosSeleccionados.includes(f.id)}
@@ -563,16 +563,16 @@ const UsuariosPage: React.FC = () => {
                 <div style={{
                   maxHeight: '120px',
                   overflowY: 'auto',
-                  border: '1px solid #3b232c',
+                  border: '1px solid var(--border-strong)',
                   padding: '8px',
                   borderRadius: '8px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '6px',
-                  backgroundColor: '#160e11'
+                  backgroundColor: 'var(--surface-input)'
                 }}>
                   {clientes.map((c) => (
-                    <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', cursor: 'pointer', color: '#cbd5e1' }}>
+                    <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', cursor: 'pointer', color: 'var(--text-secondary)' }}>
                       <input
                         type="checkbox"
                         checked={marcasSeleccionadas.includes(c.id)}
@@ -665,16 +665,16 @@ const UsuariosPage: React.FC = () => {
                   </div>
 
                   <div style={{
-                    border: '1px solid #3b232c',
+                    border: '1px solid var(--border-strong)',
                     padding: '8px',
                     borderRadius: '8px',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '6px',
-                    backgroundColor: '#160e11'
+                    backgroundColor: 'var(--surface-input)'
                   }}>
                     {FORMATOS_DISPONIBLES.map((f) => (
-                      <label key={f.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', cursor: 'pointer', color: '#cbd5e1' }}>
+                      <label key={f.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12.5px', cursor: 'pointer', color: 'var(--text-secondary)' }}>
                         <input
                           type="checkbox"
                           checked={editFormatos.includes(f.id)}
@@ -821,17 +821,17 @@ const UsuariosPage: React.FC = () => {
               <div style={{
                 maxHeight: '200px',
                 overflowY: 'auto',
-                border: '1px solid #3b232c',
+                border: '1px solid var(--border-strong)',
                 padding: '8px',
                 borderRadius: '8px',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '8px',
-                backgroundColor: '#160e11',
+                backgroundColor: 'var(--surface-input)',
                 marginBottom: '16px'
               }}>
                 {clientes.map((c) => (
-                  <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer', color: '#cbd5e1' }}>
+                  <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', cursor: 'pointer', color: 'var(--text-secondary)' }}>
                     <input
                       type="checkbox"
                       checked={gestionarMarcasSeleccionadas.includes(c.id)}

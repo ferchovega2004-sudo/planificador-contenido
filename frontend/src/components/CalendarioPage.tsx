@@ -55,19 +55,19 @@ const CalendarioPage: React.FC = () => {
   const [draggedOverDate, setDraggedOverDate] = useState<string | null>(null);
 
   const platformColors: Record<string, { bg: string; text: string; label: string }> = {
-    INSTAGRAM: { bg: 'rgba(219, 144, 251, 0.15)', text: '#ec4899', label: 'Instagram' },
-    TIKTOK: { bg: 'rgba(0, 0, 0, 0.3)', text: '#00f2fe', label: 'TikTok' },
-    SHORTS: { bg: 'rgba(239, 68, 68, 0.15)', text: '#ef4444', label: 'Shorts' },
-    FACEBOOK: { bg: 'rgba(59, 130, 246, 0.15)', text: '#3b82f6', label: 'Facebook' },
-    OTRO: { bg: 'rgba(255, 255, 255, 0.08)', text: '#cbd5e1', label: 'Otro' }
+    INSTAGRAM: { bg: 'rgb(var(--pl-instagram-rgb) / 0.14)', text: 'var(--pl-instagram)', label: 'Instagram' },
+    TIKTOK: { bg: 'rgb(var(--pl-tiktok-rgb) / 0.14)', text: 'var(--pl-tiktok)', label: 'TikTok' },
+    SHORTS: { bg: 'rgb(var(--danger-rgb) / 0.14)', text: 'var(--danger)', label: 'Shorts' },
+    FACEBOOK: { bg: 'rgb(var(--fmt-carrusel-rgb) / 0.14)', text: 'var(--fmt-carrusel)', label: 'Facebook' },
+    OTRO: { bg: 'var(--surface-hover)', text: 'var(--text-secondary)', label: 'Otro' }
   };
 
   const formatoColors: Record<string, { bg: string; text: string; label: string; icon: string }> = {
-    REEL: { bg: 'rgba(192, 132, 252, 0.15)', text: '#c084fc', label: 'Reel', icon: '🎬' },
-    VIDEO: { bg: 'rgba(168, 85, 247, 0.15)', text: '#a855f7', label: 'Video', icon: '📹' },
-    FLYER: { bg: 'rgba(56, 189, 248, 0.15)', text: '#38bdf8', label: 'Flyer', icon: '🖼️' },
-    CARRUSEL: { bg: 'rgba(96, 165, 250, 0.15)', text: '#60a5fa', label: 'Carrusel', icon: '📚' },
-    PAGINA_WEB: { bg: 'rgba(251, 191, 36, 0.15)', text: '#fbbf24', label: 'Web', icon: '🌐' },
+    REEL: { bg: 'rgb(var(--fmt-reel-rgb) / 0.14)', text: 'var(--fmt-reel)', label: 'Reel', icon: '🎬' },
+    VIDEO: { bg: 'rgb(var(--fmt-video-rgb) / 0.14)', text: 'var(--fmt-video)', label: 'Video', icon: '📹' },
+    FLYER: { bg: 'rgb(var(--fmt-flyer-rgb) / 0.14)', text: 'var(--fmt-flyer)', label: 'Flyer', icon: '🖼️' },
+    CARRUSEL: { bg: 'rgb(var(--fmt-carrusel-rgb) / 0.14)', text: 'var(--fmt-carrusel)', label: 'Carrusel', icon: '📚' },
+    PAGINA_WEB: { bg: 'rgb(var(--fmt-web-rgb) / 0.14)', text: 'var(--fmt-web)', label: 'Web', icon: '🌐' },
   };
 
   // Mapeo de días de la semana (Domingo a Sábado)
@@ -424,7 +424,7 @@ const CalendarioPage: React.FC = () => {
                 fontWeight: '800',
                 border: 'none',
                 background: 'transparent',
-                color: 'var(--neon-pink)',
+                color: 'var(--accent)',
                 cursor: 'pointer',
                 outline: 'none',
                 fontFamily: 'inherit',
@@ -433,7 +433,7 @@ const CalendarioPage: React.FC = () => {
               }}
             >
               {mesesNombres.map((m, idx) => (
-                <option key={idx} value={idx} style={{ backgroundColor: '#100a0d', color: '#ffffff' }}>
+                <option key={idx} value={idx} style={{ backgroundColor: 'var(--surface-card)', color: 'var(--text-primary)' }}>
                   {m}
                 </option>
               ))}
@@ -451,14 +451,14 @@ const CalendarioPage: React.FC = () => {
                 fontWeight: '800',
                 border: 'none',
                 background: 'transparent',
-                color: 'var(--neon-pink)',
+                color: 'var(--accent)',
                 cursor: 'pointer',
                 outline: 'none',
                 fontFamily: 'inherit'
               }}
             >
               {anios.map((y) => (
-                <option key={y} value={y} style={{ backgroundColor: '#100a0d', color: '#ffffff' }}>
+                <option key={y} value={y} style={{ backgroundColor: 'var(--surface-card)', color: 'var(--text-primary)' }}>
                   {y}
                 </option>
               ))}
@@ -549,8 +549,8 @@ const CalendarioPage: React.FC = () => {
         marginBottom: '20px'
       }}>
         <div className="kpi-card" style={{
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--surface-subtle)',
+          border: '1px solid var(--border-subtle)',
           borderRadius: '8px',
           padding: '12px 16px',
           display: 'flex',
@@ -558,12 +558,12 @@ const CalendarioPage: React.FC = () => {
           gap: '4px'
         }}>
           <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Planificadas</span>
-          <span style={{ fontSize: '20px', fontWeight: '800', color: '#ffffff' }}>{totalKpis}</span>
+          <span style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)' }}>{totalKpis}</span>
         </div>
         <div className="kpi-card" style={{
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderLeft: '4px solid #f59e0b',
+          background: 'var(--surface-subtle)',
+          border: '1px solid var(--border-subtle)',
+          borderLeft: '4px solid var(--st-pendiente)',
           borderRadius: '8px',
           padding: '12px 16px',
           display: 'flex',
@@ -571,12 +571,12 @@ const CalendarioPage: React.FC = () => {
           gap: '4px'
         }}>
           <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pendientes</span>
-          <span style={{ fontSize: '20px', fontWeight: '800', color: '#f59e0b' }}>{porGrabarKpis}</span>
+          <span style={{ fontSize: '20px', fontWeight: '800', color: 'var(--st-pendiente)' }}>{porGrabarKpis}</span>
         </div>
         <div className="kpi-card" style={{
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderLeft: '4px solid #06b6d4',
+          background: 'var(--surface-subtle)',
+          border: '1px solid var(--border-subtle)',
+          borderLeft: '4px solid var(--st-edicion)',
           borderRadius: '8px',
           padding: '12px 16px',
           display: 'flex',
@@ -584,12 +584,12 @@ const CalendarioPage: React.FC = () => {
           gap: '4px'
         }}>
           <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>En Edición</span>
-          <span style={{ fontSize: '20px', fontWeight: '800', color: '#06b6d4' }}>{enEdicionKpis}</span>
+          <span style={{ fontSize: '20px', fontWeight: '800', color: 'var(--st-edicion)' }}>{enEdicionKpis}</span>
         </div>
         <div className="kpi-card" style={{
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderLeft: '4px solid #10b981',
+          background: 'var(--surface-subtle)',
+          border: '1px solid var(--border-subtle)',
+          borderLeft: '4px solid var(--st-terminado)',
           borderRadius: '8px',
           padding: '12px 16px',
           display: 'flex',
@@ -597,13 +597,13 @@ const CalendarioPage: React.FC = () => {
           gap: '4px'
         }}>
           <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Terminadas</span>
-          <span style={{ fontSize: '20px', fontWeight: '800', color: '#10b981' }}>{terminadasKpis}</span>
+          <span style={{ fontSize: '20px', fontWeight: '800', color: 'var(--st-terminado)' }}>{terminadasKpis}</span>
         </div>
         {!esEditor && (
           <div className="kpi-card" style={{
-            background: 'rgba(255, 255, 255, 0.02)',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
-            borderLeft: '4px solid #ec4899',
+            background: 'var(--surface-subtle)',
+            border: '1px solid var(--border-subtle)',
+            borderLeft: '4px solid var(--st-publicado)',
             borderRadius: '8px',
             padding: '12px 16px',
             display: 'flex',
@@ -611,7 +611,7 @@ const CalendarioPage: React.FC = () => {
             gap: '4px'
           }}>
             <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Publicadas</span>
-            <span style={{ fontSize: '20px', fontWeight: '800', color: '#ec4899' }}>{publicadasKpis}</span>
+            <span style={{ fontSize: '20px', fontWeight: '800', color: 'var(--st-publicado)' }}>{publicadasKpis}</span>
           </div>
         )}
       </div>
@@ -698,7 +698,7 @@ const CalendarioPage: React.FC = () => {
                           style={{ cursor: puedeVerDetalles ? 'pointer' : 'default' }}
                         >
                           <div style={{ display: 'flex', gap: '4px', alignItems: 'center', marginBottom: '2px', flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: '8px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--neon-pink)' }}>
+                            <span style={{ fontSize: '8px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--accent)' }}>
                               {pub.cliente.nombre}
                             </span>
                             {pub.tipoContenido && formatoColors[pub.tipoContenido] && (
@@ -710,7 +710,7 @@ const CalendarioPage: React.FC = () => {
                                   borderRadius: '2px',
                                   backgroundColor: formatoColors[pub.tipoContenido].bg,
                                   color: formatoColors[pub.tipoContenido].text,
-                                  border: `1px solid ${formatoColors[pub.tipoContenido].text}33`,
+                                  border: `1px solid color-mix(in srgb, ${formatoColors[pub.tipoContenido].text} 20%, transparent)`,
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: '2px'
@@ -730,7 +730,7 @@ const CalendarioPage: React.FC = () => {
                                   backgroundColor: platformColors[pub.plataforma].bg,
                                   color: platformColors[pub.plataforma].text,
                                   textTransform: 'uppercase',
-                                  border: `1px solid ${platformColors[pub.plataforma].text}22`
+                                  border: `1px solid color-mix(in srgb, ${platformColors[pub.plataforma].text} 13%, transparent)`
                                 }}
                               >
                                 {pub.plataforma.substring(0, 3)}
@@ -741,7 +741,7 @@ const CalendarioPage: React.FC = () => {
                             {pub.titulo}
                           </div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px' }}>
-                            <span style={{ fontSize: '8px', color: 'var(--neon-cyan)', fontWeight: '700' }}>
+                            <span style={{ fontSize: '8px', color: 'var(--accent)', fontWeight: '700' }}>
                               {pub.horaPublicacion ? `⏰ ${pub.horaPublicacion}` : ''}
                             </span>
                             {pub.responsable && (
@@ -751,14 +751,14 @@ const CalendarioPage: React.FC = () => {
                                   width: '14px',
                                   height: '14px',
                                   borderRadius: '50%',
-                                  background: 'linear-gradient(135deg, var(--cyber-blue) 0%, var(--neon-cyan) 100%)',
-                                  color: '#000000',
+                                  background: 'var(--accent-fill)',
+                                  color: 'var(--on-accent)',
                                   fontSize: '7px',
                                   fontWeight: '800',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
-                                  boxShadow: '0 0 3px rgba(6, 182, 212, 0.4)'
+                                  boxShadow: 'none'
                                 }}
                               >
                                 {pub.responsable.nombre.substring(0, 2).toUpperCase()}
@@ -849,7 +849,7 @@ const CalendarioPage: React.FC = () => {
                                     borderRadius: '4px',
                                     backgroundColor: formatoColors[pub.tipoContenido].bg,
                                     color: formatoColors[pub.tipoContenido].text,
-                                    border: `1px solid ${formatoColors[pub.tipoContenido].text}33`,
+                                    border: `1px solid color-mix(in srgb, ${formatoColors[pub.tipoContenido].text} 20%, transparent)`,
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: '4px'

@@ -9,6 +9,8 @@ import PapeleraTab from './components/PapeleraTab';
 import { api, Usuario, getEtiquetaRolPersonalizada } from './services/api';
 import logo from './assets/logo.jpg';
 import DashboardPage from './components/DashboardPage';
+import ThemeToggle from './components/ThemeToggle';
+import { Tema, aplicarTema, getTemaActual, guardarTema } from './utils/theme';
 
 
 import { supabase } from './services/supabaseClient';
@@ -19,6 +21,17 @@ function App(): React.JSX.Element {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'calendario' | 'kanban' | 'clientes' | 'usuarios' | 'reportes' | 'papelera'>('calendario');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
+  const [tema, setTema] = useState<Tema>(getTemaActual);
+
+  useEffect(() => {
+    aplicarTema(tema);
+  }, [tema]);
+
+  const handleToggleTema = () => {
+    const nuevo: Tema = tema === 'dark' ? 'light' : 'dark';
+    setTema(nuevo);
+    guardarTema(nuevo);
+  };
 
   const handleSelectTab = (tab: 'dashboard' | 'calendario' | 'kanban' | 'clientes' | 'usuarios' | 'reportes' | 'papelera') => {
     setActiveTab(tab);
@@ -93,15 +106,15 @@ function App(): React.JSX.Element {
         justifyContent: 'center',
         width: '100vw',
         height: '100vh',
-        background: 'radial-gradient(circle at center, #100f24 0%, #050409 100%)',
-        color: 'var(--neon-cyan)',
+        background: 'var(--surface-base)',
+        color: 'var(--accent)',
         fontFamily: 'Outfit, sans-serif'
       }}>
         <div style={{
           width: '40px',
           height: '40px',
-          border: '3px solid rgba(192, 132, 252, 0.2)',
-          borderTop: '3px solid var(--neon-cyan)',
+          border: '3px solid var(--border-strong)',
+          borderTop: '3px solid var(--accent)',
           borderRadius: '50%',
           animation: 'spin 0.8s linear infinite',
           marginBottom: '16px'
@@ -121,7 +134,7 @@ function App(): React.JSX.Element {
 
   // Si no está autenticado, cargar pantalla de Login limpia
   if (!usuario) {
-    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
+    return <LoginPage onLoginSuccess={handleLoginSuccess} tema={tema} onToggleTema={handleToggleTema} />;
   }
 
   return (
@@ -143,7 +156,7 @@ function App(): React.JSX.Element {
           <img src={logo} alt="Logo Gara" />
           <span>GARA DIGITAL</span>
         </div>
-        <div style={{ width: '36px' }}></div> {/* Centrador óptico */}
+        <ThemeToggle tema={tema} onToggle={handleToggleTema} compacto />
       </header>
 
       {/* Overlay para cerrar sidebar en móviles */}
@@ -162,7 +175,7 @@ function App(): React.JSX.Element {
               height: '38px',
               borderRadius: '50%',
               objectFit: 'cover',
-              boxShadow: '0 0 10px rgba(192, 132, 252, 0.4)',
+              boxShadow: 'none',
               flexShrink: 0
             }}
           />
@@ -175,13 +188,8 @@ function App(): React.JSX.Element {
         {/* Info del usuario logueado */}
         <div className="user-profile-badge" style={{
           position: 'relative',
-          background: usuario.rol === 'ADMIN' ? 'rgba(216, 27, 96, 0.05)' : 'rgba(255, 255, 255, 0.02)',
-          border: usuario.rol === 'ADMIN' 
-            ? '1px solid rgba(236, 64, 122, 0.25)' 
-            : '1px solid #352329',
-          boxShadow: usuario.rol === 'ADMIN' 
-            ? '0 0 15px rgba(236, 64, 122, 0.1)' 
-            : 'none',
+          background: usuario.rol === 'ADMIN' ? 'rgb(var(--accent-rgb) / 0.05)' : 'var(--surface-subtle)',
+          border: '1px solid var(--border-strong)',
           padding: '14px 16px',
           display: 'flex',
           alignItems: 'center',
@@ -194,17 +202,14 @@ function App(): React.JSX.Element {
             height: '32px',
             borderRadius: '50%',
             background: usuario.rol === 'ADMIN' 
-              ? 'linear-gradient(135deg, var(--neon-pink) 0%, var(--neon-cyan) 100%)' 
-              : 'linear-gradient(135deg, #475569 0%, #1e293b 100%)',
+              ? 'var(--accent-fill)' 
+              : 'var(--text-muted-fill)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             fontWeight: '800',
             fontSize: '12px',
-            color: '#ffffff',
-            boxShadow: usuario.rol === 'ADMIN' 
-              ? '0 0 10px rgba(236, 64, 122, 0.4)' 
-              : 'none'
+            color: 'var(--on-accent)',
           }}>
             {usuario.nombre.substring(0, 2).toUpperCase()}
           </div>
@@ -212,7 +217,7 @@ function App(): React.JSX.Element {
             <span className="user-name" style={{
               fontWeight: '700',
               fontSize: '12.5px',
-              color: '#ffffff',
+              color: 'var(--text-primary)',
               display: 'flex',
               alignItems: 'center',
               gap: '4px'
@@ -223,7 +228,7 @@ function App(): React.JSX.Element {
               )}
             </span>
             <span className="user-role" style={{
-              color: usuario.rol === 'ADMIN' ? 'var(--neon-pink)' : 'var(--neon-cyan)',
+              color: 'var(--accent)',
               fontSize: '8.5px',
               fontWeight: '800',
               letterSpacing: '0.8px',
@@ -239,9 +244,9 @@ function App(): React.JSX.Element {
                     width: '5px',
                     height: '5px',
                     borderRadius: '50%',
-                    backgroundColor: 'var(--neon-pink)',
+                    backgroundColor: 'var(--accent)',
                     display: 'inline-block',
-                    boxShadow: '0 0 6px var(--neon-pink)'
+                    boxShadow: 'none'
                   }} />
                   Administrador
                 </>
@@ -251,9 +256,9 @@ function App(): React.JSX.Element {
                     width: '5px',
                     height: '5px',
                     borderRadius: '50%',
-                    backgroundColor: 'var(--neon-cyan)',
+                    backgroundColor: 'var(--accent)',
                     display: 'inline-block',
-                    boxShadow: '0 0 6px var(--neon-cyan)'
+                    boxShadow: 'none'
                   }} />
                   {getEtiquetaRolPersonalizada(usuario)}
                 </>
@@ -355,9 +360,9 @@ function App(): React.JSX.Element {
                 marginLeft: 'auto',
                 fontSize: '8px',
                 fontWeight: '800',
-                backgroundColor: 'rgba(236, 72, 153, 0.15)',
-                color: 'var(--neon-pink)',
-                border: '1px solid rgba(236, 72, 153, 0.3)',
+                backgroundColor: 'rgb(var(--accent-rgb) / 0.15)',
+                color: 'var(--accent)',
+                border: '1px solid var(--border-strong)',
                 padding: '1px 5px',
                 borderRadius: '4px',
                 textTransform: 'uppercase',
@@ -385,9 +390,9 @@ function App(): React.JSX.Element {
                 marginLeft: 'auto',
                 fontSize: '8px',
                 fontWeight: '800',
-                backgroundColor: 'rgba(236, 72, 153, 0.15)',
-                color: 'var(--neon-pink)',
-                border: '1px solid rgba(236, 72, 153, 0.3)',
+                backgroundColor: 'rgb(var(--accent-rgb) / 0.15)',
+                color: 'var(--accent)',
+                border: '1px solid var(--border-strong)',
                 padding: '1px 5px',
                 borderRadius: '4px',
                 textTransform: 'uppercase',
@@ -399,7 +404,8 @@ function App(): React.JSX.Element {
           )}
         </nav>
         
-        <div className="sidebar-footer" style={{ borderTop: '1px solid #3b232c', paddingTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>
+        <div className="sidebar-footer" style={{ borderTop: '1px solid var(--border-strong)', paddingTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>
+          <ThemeToggle tema={tema} onToggle={handleToggleTema} />
           <button onClick={handleLogout} className="btn-logout">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -408,7 +414,7 @@ function App(): React.JSX.Element {
             </svg>
             Cerrar Sesión
           </button>
-          <span style={{ fontSize: '10px', color: '#8b6e79' }}>Escritorio v2.0.0</span>
+          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Escritorio v2.0.0</span>
         </div>
       </aside>
 
@@ -535,7 +541,7 @@ function App(): React.JSX.Element {
                   width: '28px',
                   height: '28px',
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, var(--neon-pink) 0%, var(--neon-cyan) 100%)',
+                  background: 'var(--accent-fill)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -545,7 +551,7 @@ function App(): React.JSX.Element {
                   {usuario.nombre.substring(0, 2).toUpperCase()}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '12.5px', fontWeight: '700', color: '#ffffff' }}>{usuario.nombre}</span>
+                  <span style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--text-primary)' }}>{usuario.nombre}</span>
                   <span style={{ fontSize: '9px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{getEtiquetaRolPersonalizada(usuario)}</span>
                 </div>
               </div>
