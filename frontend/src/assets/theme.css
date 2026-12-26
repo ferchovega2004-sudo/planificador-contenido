@@ -1,0 +1,174 @@
+/* Paleta de la aplicación. Cambia aquí los colores: el resto del código usa estas variables.
+   Las variables "-rgb" guardan los canales para poder aplicar transparencia:
+   rgb(var(--accent-rgb) / 0.15) */
+
+:root {
+  color-scheme: light;
+
+  /* Superficies */
+  --surface-base: #f4f6f8;
+  --surface-card: #ffffff;
+  --surface-subtle: #f8fafb;
+  --surface-hover: #eef1f5;
+  --surface-active: #e1e7ee;
+  --surface-input: #ffffff;
+  --backdrop: rgb(30 41 59 / 0.45);
+
+  /* Textos */
+  --text-primary: #1f2937;
+  --text-secondary: #475569;
+  --text-muted: #586577;
+
+  /* Bordes y sombras */
+  --border-subtle: #e2e7ed;
+  --border-strong: #cdd5df;
+  --shadow-md: 0 1px 3px rgb(30 41 59 / 0.1);
+  --shadow-lg: 0 10px 30px rgb(30 41 59 / 0.14);
+
+  /* Acento: azul acero. "fill" es para fondos con texto blanco encima */
+  --accent-rgb: 47 93 138;
+  --accent-fill: #2f5d8a;
+  --accent-fill-hover: #264c72;
+  --on-accent: #ffffff;
+  --text-muted-fill: #64748b;
+
+  /* Avisos */
+  --danger-rgb: 176 42 34;
+  --danger-fill: #b93a30;
+  --danger-fill-hover: #982e26;
+  --warning-fill: #a15c0a;
+  --warning-fill-hover: #834a07;
+
+  /* Estados de producción */
+  --st-pendiente-rgb: 154 84 8;
+  --st-edicion-rgb: 28 100 150;
+  --st-terminado-rgb: 36 109 74;
+  --st-publicado-rgb: 101 84 146;
+
+  /* Formatos y plataformas */
+  --fmt-reel-rgb: 118 84 140;
+  --fmt-video-rgb: 77 88 146;
+  --fmt-flyer-rgb: 28 105 126;
+  --fmt-carrusel-rgb: 42 97 150;
+  --fmt-web-rgb: 128 91 16;
+  --pl-instagram-rgb: 158 62 102;
+  --pl-tiktok-rgb: 15 108 101;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --surface-base: #14171c;
+  --surface-card: #1c2027;
+  --surface-subtle: #21262e;
+  --surface-hover: #272d36;
+  --surface-active: #323944;
+  --surface-input: #171b21;
+  --backdrop: rgb(8 10 13 / 0.7);
+
+  --text-primary: #e9ecf0;
+  --text-secondary: #bcc4ce;
+  --text-muted: #98a2af;
+
+  --border-subtle: #2b313a;
+  --border-strong: #3b434f;
+  --shadow-md: 0 1px 3px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 10px 30px rgb(0 0 0 / 0.45);
+
+  --accent-rgb: 143 179 215;
+  --accent-fill: #3b6a99;
+  --accent-fill-hover: #477aad;
+  --text-muted-fill: #566273;
+
+  --danger-rgb: 240 146 136;
+
+  --st-pendiente-rgb: 224 170 100;
+  --st-edicion-rgb: 118 180 220;
+  --st-terminado-rgb: 122 194 158;
+  --st-publicado-rgb: 180 166 217;
+
+  --fmt-reel-rgb: 196 170 213;
+  --fmt-video-rgb: 168 178 224;
+  --fmt-flyer-rgb: 132 192 208;
+  --fmt-carrusel-rgb: 142 184 226;
+  --fmt-web-rgb: 218 184 115;
+  --pl-instagram-rgb: 222 160 186;
+  --pl-tiktok-rgb: 126 200 192;
+}
+
+/* Colores completos a partir de los canales de arriba (valen para ambos modos) */
+:root {
+  --accent: rgb(var(--accent-rgb));
+  --danger: rgb(var(--danger-rgb));
+  --st-pendiente: rgb(var(--st-pendiente-rgb));
+  --st-edicion: rgb(var(--st-edicion-rgb));
+  --st-terminado: rgb(var(--st-terminado-rgb));
+  --st-publicado: rgb(var(--st-publicado-rgb));
+  --fmt-reel: rgb(var(--fmt-reel-rgb));
+  --fmt-video: rgb(var(--fmt-video-rgb));
+  --fmt-flyer: rgb(var(--fmt-flyer-rgb));
+  --fmt-carrusel: rgb(var(--fmt-carrusel-rgb));
+  --fmt-web: rgb(var(--fmt-web-rgb));
+  --pl-instagram: rgb(var(--pl-instagram-rgb));
+  --pl-tiktok: rgb(var(--pl-tiktok-rgb));
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 90%;
+  padding: 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.theme-toggle span {
+  font-weight: inherit;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-toggle.compacto {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+/* Etiqueta "Admin" sobre la opción activa del menú */
+.sidebar-item.active > span {
+  color: var(--on-accent) !important;
+  background-color: rgb(0 0 0 / 0.18) !important;
+  border-color: rgb(255 255 255 / 0.4) !important;
+}
+
+/* Los estilos generales de .form input deformaban los radios y ocultaban la selección */
+.form input[type='radio'] {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  flex-shrink: 0;
+  border-color: var(--text-muted);
+}
+
+.form input[type='radio']:checked {
+  border-color: var(--accent);
+}

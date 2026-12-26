@@ -46,9 +46,9 @@ export default function ConfirmDialog({
   if (!isOpen) return null;
 
   const isDanger = variant === 'danger';
-  const titleColor = isDanger ? '#ef4444' : '#f59e0b';
-  const confirmBtnBg = isDanger ? '#dc2626' : '#d97706';
-  const confirmBtnHoverBg = isDanger ? '#b91c1c' : '#b45309';
+  const titleColor = isDanger ? 'var(--danger)' : 'var(--st-pendiente)';
+  const confirmBtnBg = isDanger ? 'var(--danger-fill)' : 'var(--warning-fill)';
+  const confirmBtnHoverBg = isDanger ? 'var(--danger-fill-hover)' : 'var(--warning-fill-hover)';
 
   return (
     <div
@@ -58,7 +58,7 @@ export default function ConfirmDialog({
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: 'rgba(22, 14, 17, 0.75)',
+        backgroundColor: 'var(--backdrop)',
         backdropFilter: 'blur(4px)',
         display: 'flex',
         alignItems: 'center',
@@ -73,11 +73,11 @@ export default function ConfirmDialog({
         style={{
           width: '100%',
           maxWidth: '400px',
-          backgroundColor: '#1e1317',
-          border: '1px solid #3b232c',
+          backgroundColor: 'var(--surface-card)',
+          border: '1px solid var(--border-strong)',
           borderRadius: '12px',
           padding: '24px',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4)',
+          boxShadow: 'var(--shadow-md)',
           boxSizing: 'border-box'
         }}
         onClick={(e) => e.stopPropagation()}
@@ -95,7 +95,7 @@ export default function ConfirmDialog({
         <p
           style={{
             fontSize: '14px',
-            color: '#cbd5e1',
+            color: 'var(--text-secondary)',
             lineHeight: '1.5',
             margin: '0 0 24px 0',
           }}
@@ -112,8 +112,8 @@ export default function ConfirmDialog({
             style={{
               padding: '8px 16px',
               fontSize: '13px',
-              borderColor: '#3b232c',
-              color: '#cbd5e1',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-secondary)',
               background: 'transparent'
             }}
           >
@@ -127,7 +127,7 @@ export default function ConfirmDialog({
               padding: '8px 16px',
               fontSize: '13px',
               backgroundColor: confirmBtnBg,
-              color: '#ffffff',
+              color: 'var(--on-accent)',
               border: 'none',
               borderRadius: '6px',
               cursor: 'pointer',

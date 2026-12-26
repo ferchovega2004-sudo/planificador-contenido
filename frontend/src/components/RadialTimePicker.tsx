@@ -149,8 +149,8 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
             justifyContent: 'center',
             fontSize: '13px',
             fontWeight: isSelected ? '700' : '500',
-            color: isSelected ? '#000000' : 'rgba(255, 255, 255, 0.85)',
-            backgroundColor: isSelected ? 'var(--neon-cyan)' : 'transparent',
+            color: isSelected ? 'var(--on-accent)' : 'var(--text-primary)',
+            backgroundColor: isSelected ? 'var(--accent-fill)' : 'transparent',
             borderRadius: '50%',
             userSelect: 'none',
             pointerEvents: 'none',
@@ -188,8 +188,8 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
             justifyContent: 'center',
             fontSize: '13px',
             fontWeight: isSelected ? '700' : '500',
-            color: isSelected ? '#000000' : 'rgba(255, 255, 255, 0.85)',
-            backgroundColor: isSelected ? 'var(--neon-cyan)' : 'transparent',
+            color: isSelected ? 'var(--on-accent)' : 'var(--text-primary)',
+            backgroundColor: isSelected ? 'var(--accent-fill)' : 'transparent',
             borderRadius: '50%',
             userSelect: 'none',
             pointerEvents: 'none',
@@ -212,7 +212,7 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
       style={{
         position: 'fixed',
         top: 0, left: 0, right: 0, bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.65)',
+        backgroundColor: 'var(--backdrop)',
         backdropFilter: 'blur(4px)',
         display: 'flex',
         alignItems: 'center',
@@ -225,11 +225,11 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
         className="tp-modal"
         style={{
           width: '280px',
-          backgroundColor: '#131124',
-          border: '1px solid rgba(192, 132, 252, 0.25)',
+          backgroundColor: 'var(--surface-card)',
+          border: '1px solid var(--border-strong)',
           borderRadius: '16px',
           padding: '16px',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(192, 132, 252, 0.1)',
+          boxShadow: 'var(--shadow-lg)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center'
@@ -246,7 +246,7 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
             marginBottom: '20px',
             padding: '8px 0',
             borderRadius: '8px',
-            backgroundColor: 'rgba(255, 255, 255, 0.02)'
+            backgroundColor: 'var(--surface-subtle)'
           }}
         >
           {isKeyboardMode ? (
@@ -262,15 +262,15 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
                   fontSize: '44px',
                   fontWeight: '600',
                   textAlign: 'center',
-                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(192, 132, 252, 0.3)',
+                  backgroundColor: 'var(--surface-hover)',
+                  border: '1px solid var(--border-strong)',
                   borderRadius: '6px',
-                  color: '#ffffff',
+                  color: 'var(--text-primary)',
                   outline: 'none',
                   padding: '2px 0'
                 }}
               />
-              <span style={{ fontSize: '44px', fontWeight: '600', color: 'rgba(255, 255, 255, 0.5)' }}>:</span>
+              <span style={{ fontSize: '44px', fontWeight: '600', color: 'var(--text-muted)' }}>:</span>
               <input
                 type="text"
                 maxLength={2}
@@ -282,10 +282,10 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
                   fontSize: '44px',
                   fontWeight: '600',
                   textAlign: 'center',
-                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(192, 132, 252, 0.3)',
+                  backgroundColor: 'var(--surface-hover)',
+                  border: '1px solid var(--border-strong)',
                   borderRadius: '6px',
-                  color: '#ffffff',
+                  color: 'var(--text-primary)',
                   outline: 'none',
                   padding: '2px 0'
                 }}
@@ -299,23 +299,23 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
                   fontSize: '48px',
                   fontWeight: '600',
                   cursor: 'pointer',
-                  color: mode === 'hours' ? 'var(--neon-cyan)' : 'rgba(255, 255, 255, 0.45)',
+                  color: mode === 'hours' ? 'var(--accent)' : 'var(--text-muted)',
                   transition: 'color 0.2s ease',
-                  textShadow: mode === 'hours' ? '0 0 10px rgba(192,132,252,0.3)' : 'none'
+                  textShadow: 'none'
                 }}
               >
                 {hour.toString().padStart(2, '0')}
               </span>
-              <span style={{ fontSize: '48px', fontWeight: '400', color: 'rgba(255, 255, 255, 0.3)' }}>:</span>
+              <span style={{ fontSize: '48px', fontWeight: '400', color: 'var(--text-muted)' }}>:</span>
               <span
                 onClick={() => setMode('minutes')}
                 style={{
                   fontSize: '48px',
                   fontWeight: '600',
                   cursor: 'pointer',
-                  color: mode === 'minutes' ? 'var(--neon-cyan)' : 'rgba(255, 255, 255, 0.45)',
+                  color: mode === 'minutes' ? 'var(--accent)' : 'var(--text-muted)',
                   transition: 'color 0.2s ease',
-                  textShadow: mode === 'minutes' ? '0 0 10px rgba(192,132,252,0.3)' : 'none'
+                  textShadow: 'none'
                 }}
               >
                 {minute.toString().padStart(2, '0')}
@@ -331,7 +331,10 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
                 fontSize: '13px',
                 fontWeight: '700',
                 cursor: 'pointer',
-                color: period === 'AM' ? 'var(--neon-cyan)' : 'rgba(255, 255, 255, 0.35)',
+                color: period === 'AM' ? 'var(--on-accent)' : 'var(--text-muted)',
+                backgroundColor: period === 'AM' ? 'var(--accent-fill)' : 'transparent',
+                padding: '1px 8px',
+                borderRadius: '6px',
                 transition: 'color 0.2s ease'
               }}
             >
@@ -343,7 +346,10 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
                 fontSize: '13px',
                 fontWeight: '700',
                 cursor: 'pointer',
-                color: period === 'PM' ? 'var(--neon-cyan)' : 'rgba(255, 255, 255, 0.35)',
+                color: period === 'PM' ? 'var(--on-accent)' : 'var(--text-muted)',
+                backgroundColor: period === 'PM' ? 'var(--accent-fill)' : 'transparent',
+                padding: '1px 8px',
+                borderRadius: '6px',
                 transition: 'color 0.2s ease'
               }}
             >
@@ -364,8 +370,8 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
               width: '220px',
               height: '220px',
               borderRadius: '50%',
-              backgroundColor: '#1b1932',
-              border: '1px solid rgba(255, 255, 255, 0.05)',
+              backgroundColor: 'var(--surface-hover)',
+              border: '1px solid var(--border-subtle)',
               margin: '10px 0 20px',
               cursor: 'pointer',
               overflow: 'hidden'
@@ -379,7 +385,7 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
                 top: '110px',
                 width: '6px',
                 height: '6px',
-                backgroundColor: 'var(--neon-cyan)',
+                backgroundColor: 'var(--accent)',
                 borderRadius: '50%',
                 transform: 'translate(-50%, -50%)',
                 zIndex: 4
@@ -394,7 +400,7 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
                 top: '110px',
                 width: '2px',
                 height: '82px',
-                backgroundColor: 'var(--neon-cyan)',
+                backgroundColor: 'var(--accent)',
                 transformOrigin: 'top center',
                 transform: `translate(-50%, 0) rotate(${handAngle + 180}deg)`,
                 zIndex: 2,
@@ -425,7 +431,7 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
               background: 'none',
               border: 'none',
               cursor: 'pointer',
-              color: 'rgba(255, 255, 255, 0.5)',
+              color: 'var(--text-muted)',
               padding: '6px',
               display: 'flex',
               alignItems: 'center',
@@ -463,7 +469,7 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
               style={{
                 background: 'none',
                 border: 'none',
-                color: 'rgba(255, 255, 255, 0.6)',
+                color: 'var(--text-muted)',
                 fontWeight: '700',
                 fontSize: '12px',
                 textTransform: 'uppercase',
@@ -482,7 +488,7 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
               style={{
                 background: 'none',
                 border: 'none',
-                color: 'var(--neon-cyan)',
+                color: 'var(--accent)',
                 fontWeight: '700',
                 fontSize: '12px',
                 textTransform: 'uppercase',
@@ -491,7 +497,7 @@ const RadialTimePicker: React.FC<RadialTimePickerProps> = ({ initialValue, onClo
                 padding: '8px 12px',
                 borderRadius: '4px',
                 transition: 'background 0.2s',
-                textShadow: '0 0 10px rgba(192,132,252,0.2)'
+                textShadow: 'none'
               }}
             >
               Aceptar

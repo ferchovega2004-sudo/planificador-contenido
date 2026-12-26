@@ -38,7 +38,7 @@ const SocialPreview: React.FC<SocialPreviewProps> = ({
         height: '520px',
         borderRadius: '36px',
         border: '10px solid #1e293b',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 25px rgba(99, 102, 241, 0.15)',
+        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8)',
         backgroundColor: '#000000',
         position: 'relative',
         overflow: 'hidden',
@@ -92,7 +92,7 @@ const SocialPreview: React.FC<SocialPreviewProps> = ({
             <div style={{
               width: '100%',
               height: '100%',
-              background: 'linear-gradient(225deg, #140b2b 0%, #050409 50%, #0c1c38 100%)',
+              background: 'linear-gradient(225deg, #2a3039 0%, #14171c 50%, #232b36 100%)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
@@ -135,7 +135,7 @@ const SocialPreview: React.FC<SocialPreviewProps> = ({
               <span style={{
                 fontSize: '11px',
                 fontWeight: '800',
-                color: 'var(--neon-cyan)',
+                color: '#8ab0d6',
                 textTransform: 'uppercase',
                 letterSpacing: '1.5px',
                 marginBottom: '8px'
@@ -562,7 +562,7 @@ const SocialPreview: React.FC<SocialPreviewProps> = ({
             {/* Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
               <span style={{ fontWeight: '800', fontSize: '12px', letterSpacing: '0.5px' }}>PREVISUALIZADOR</span>
-              <span style={{ fontSize: '11px', color: 'var(--neon-cyan)', fontWeight: '800' }}>WEB</span>
+              <span style={{ fontSize: '11px', color: '#8ab0d6', fontWeight: '800' }}>WEB</span>
             </div>
 
             {/* Contenido inferior */}
@@ -579,7 +579,7 @@ const SocialPreview: React.FC<SocialPreviewProps> = ({
                 <span style={{
                   fontSize: '8px',
                   fontWeight: '800',
-                  color: 'var(--neon-cyan)',
+                  color: '#8ab0d6',
                   textTransform: 'uppercase',
                   letterSpacing: '1px',
                   display: 'block',

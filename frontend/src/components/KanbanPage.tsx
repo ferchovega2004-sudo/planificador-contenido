@@ -58,19 +58,19 @@ const KanbanPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const platformColors: Record<string, { bg: string; text: string; label: string }> = {
-    INSTAGRAM: { bg: 'rgba(219, 144, 251, 0.15)', text: '#ec4899', label: 'Instagram' },
-    TIKTOK: { bg: 'rgba(0, 0, 0, 0.3)', text: '#00f2fe', label: 'TikTok' },
-    SHORTS: { bg: 'rgba(239, 68, 68, 0.15)', text: '#ef4444', label: 'Shorts' },
-    FACEBOOK: { bg: 'rgba(59, 130, 246, 0.15)', text: '#3b82f6', label: 'Facebook' },
-    OTRO: { bg: 'rgba(255, 255, 255, 0.08)', text: '#cbd5e1', label: 'Otro' }
+    INSTAGRAM: { bg: 'rgb(var(--pl-instagram-rgb) / 0.14)', text: 'var(--pl-instagram)', label: 'Instagram' },
+    TIKTOK: { bg: 'rgb(var(--pl-tiktok-rgb) / 0.14)', text: 'var(--pl-tiktok)', label: 'TikTok' },
+    SHORTS: { bg: 'rgb(var(--danger-rgb) / 0.14)', text: 'var(--danger)', label: 'Shorts' },
+    FACEBOOK: { bg: 'rgb(var(--fmt-carrusel-rgb) / 0.14)', text: 'var(--fmt-carrusel)', label: 'Facebook' },
+    OTRO: { bg: 'var(--surface-hover)', text: 'var(--text-secondary)', label: 'Otro' }
   };
 
   const formatoColors: Record<string, { bg: string; text: string; label: string; icon: string }> = {
-    REEL: { bg: 'rgba(192, 132, 252, 0.15)', text: '#c084fc', label: 'Reel', icon: '🎬' },
-    VIDEO: { bg: 'rgba(168, 85, 247, 0.15)', text: '#a855f7', label: 'Video', icon: '📹' },
-    FLYER: { bg: 'rgba(56, 189, 248, 0.15)', text: '#38bdf8', label: 'Flyer', icon: '🖼️' },
-    CARRUSEL: { bg: 'rgba(96, 165, 250, 0.15)', text: '#60a5fa', label: 'Carrusel', icon: '📚' },
-    PAGINA_WEB: { bg: 'rgba(251, 191, 36, 0.15)', text: '#fbbf24', label: 'Web', icon: '🌐' },
+    REEL: { bg: 'rgb(var(--fmt-reel-rgb) / 0.14)', text: 'var(--fmt-reel)', label: 'Reel', icon: '🎬' },
+    VIDEO: { bg: 'rgb(var(--fmt-video-rgb) / 0.14)', text: 'var(--fmt-video)', label: 'Video', icon: '📹' },
+    FLYER: { bg: 'rgb(var(--fmt-flyer-rgb) / 0.14)', text: 'var(--fmt-flyer)', label: 'Flyer', icon: '🖼️' },
+    CARRUSEL: { bg: 'rgb(var(--fmt-carrusel-rgb) / 0.14)', text: 'var(--fmt-carrusel)', label: 'Carrusel', icon: '📚' },
+    PAGINA_WEB: { bg: 'rgb(var(--fmt-web-rgb) / 0.14)', text: 'var(--fmt-web)', label: 'Web', icon: '🌐' },
   };
 
   // Filtros de mes, año y semana
@@ -520,8 +520,8 @@ const KanbanPage: React.FC = () => {
         marginBottom: '20px'
       }}>
         <div className="kpi-card" style={{
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
+          background: 'var(--surface-subtle)',
+          border: '1px solid var(--border-subtle)',
           borderRadius: '8px',
           padding: '12px 16px',
           display: 'flex',
@@ -529,12 +529,12 @@ const KanbanPage: React.FC = () => {
           gap: '4px'
         }}>
           <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Planificadas</span>
-          <span style={{ fontSize: '20px', fontWeight: '800', color: '#ffffff' }}>{totalKpis}</span>
+          <span style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)' }}>{totalKpis}</span>
         </div>
         <div className="kpi-card" style={{
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderLeft: '4px solid #f59e0b',
+          background: 'var(--surface-subtle)',
+          border: '1px solid var(--border-subtle)',
+          borderLeft: '4px solid var(--st-pendiente)',
           borderRadius: '8px',
           padding: '12px 16px',
           display: 'flex',
@@ -542,12 +542,12 @@ const KanbanPage: React.FC = () => {
           gap: '4px'
         }}>
           <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Pendientes</span>
-          <span style={{ fontSize: '20px', fontWeight: '800', color: '#f59e0b' }}>{porGrabarKpis}</span>
+          <span style={{ fontSize: '20px', fontWeight: '800', color: 'var(--st-pendiente)' }}>{porGrabarKpis}</span>
         </div>
         <div className="kpi-card" style={{
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderLeft: '4px solid #06b6d4',
+          background: 'var(--surface-subtle)',
+          border: '1px solid var(--border-subtle)',
+          borderLeft: '4px solid var(--st-edicion)',
           borderRadius: '8px',
           padding: '12px 16px',
           display: 'flex',
@@ -555,12 +555,12 @@ const KanbanPage: React.FC = () => {
           gap: '4px'
         }}>
           <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>En Edición</span>
-          <span style={{ fontSize: '20px', fontWeight: '800', color: '#06b6d4' }}>{enEdicionKpis}</span>
+          <span style={{ fontSize: '20px', fontWeight: '800', color: 'var(--st-edicion)' }}>{enEdicionKpis}</span>
         </div>
         <div className="kpi-card" style={{
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px solid rgba(255, 255, 255, 0.06)',
-          borderLeft: '4px solid #10b981',
+          background: 'var(--surface-subtle)',
+          border: '1px solid var(--border-subtle)',
+          borderLeft: '4px solid var(--st-terminado)',
           borderRadius: '8px',
           padding: '12px 16px',
           display: 'flex',
@@ -568,13 +568,13 @@ const KanbanPage: React.FC = () => {
           gap: '4px'
         }}>
           <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Terminadas</span>
-          <span style={{ fontSize: '20px', fontWeight: '800', color: '#10b981' }}>{terminadasKpis}</span>
+          <span style={{ fontSize: '20px', fontWeight: '800', color: 'var(--st-terminado)' }}>{terminadasKpis}</span>
         </div>
         {!esEditor && (
           <div className="kpi-card" style={{
-            background: 'rgba(255, 255, 255, 0.02)',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
-            borderLeft: '4px solid #ec4899',
+            background: 'var(--surface-subtle)',
+            border: '1px solid var(--border-subtle)',
+            borderLeft: '4px solid var(--st-publicado)',
             borderRadius: '8px',
             padding: '12px 16px',
             display: 'flex',
@@ -582,7 +582,7 @@ const KanbanPage: React.FC = () => {
             gap: '4px'
           }}>
             <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Publicadas</span>
-            <span style={{ fontSize: '20px', fontWeight: '800', color: '#ec4899' }}>{publicadasKpis}</span>
+            <span style={{ fontSize: '20px', fontWeight: '800', color: 'var(--st-publicado)' }}>{publicadasKpis}</span>
           </div>
         )}
       </div>
@@ -614,10 +614,10 @@ const KanbanPage: React.FC = () => {
           <div className="kanban-board">
             {Object.entries(columnas).map(([estadoKey, col]: [string, any]) => {
               const colAccentColors: Record<string, string> = {
-                POR_GRABAR: '#f59e0b',
-                EDICION: '#06b6d4',
-                TERMINADO: '#10b981',
-                PUBLICADO: '#ec4899'
+                POR_GRABAR: 'var(--st-pendiente)',
+                EDICION: 'var(--st-edicion)',
+                TERMINADO: 'var(--st-terminado)',
+                PUBLICADO: 'var(--st-publicado)'
               };
               const isDraggedOver = draggedOverCol === estadoKey;
 
@@ -634,7 +634,7 @@ const KanbanPage: React.FC = () => {
                   className="kanban-column-header" 
                   style={{ 
                     borderTop: `3px solid ${colAccentColors[estadoKey]}`,
-                    borderBottom: '1.5px solid rgba(192, 132, 252, 0.15)',
+                    borderBottom: '1.5px solid var(--border-strong)',
                     padding: '12px 14px',
                     display: 'flex',
                     alignItems: 'center',
@@ -648,9 +648,9 @@ const KanbanPage: React.FC = () => {
                   <span 
                     className="kanban-badge" 
                     style={{ 
-                      backgroundColor: `${colAccentColors[estadoKey]}15`,
+                      backgroundColor: `color-mix(in srgb, ${colAccentColors[estadoKey]} 8%, transparent)`,
                       color: colAccentColors[estadoKey],
-                      border: `1px solid ${colAccentColors[estadoKey]}33`,
+                      border: `1px solid color-mix(in srgb, ${colAccentColors[estadoKey]} 20%, transparent)`,
                       padding: '2px 8px',
                       borderRadius: '20px',
                       fontSize: '11px',
@@ -690,7 +690,7 @@ const KanbanPage: React.FC = () => {
                                   borderRadius: '4px',
                                   backgroundColor: formatoColors[pub.tipoContenido].bg,
                                   color: formatoColors[pub.tipoContenido].text,
-                                  border: `1px solid ${formatoColors[pub.tipoContenido].text}33`,
+                                  border: `1px solid color-mix(in srgb, ${formatoColors[pub.tipoContenido].text} 20%, transparent)`,
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: '3px'
@@ -711,7 +711,7 @@ const KanbanPage: React.FC = () => {
                                   color: platformColors[pub.plataforma].text,
                                   textTransform: 'uppercase',
                                   letterSpacing: '0.5px',
-                                  border: `1px solid ${platformColors[pub.plataforma].text}33`,
+                                  border: `1px solid color-mix(in srgb, ${platformColors[pub.plataforma].text} 20%, transparent)`,
                                   display: 'inline-flex',
                                   alignItems: 'center'
                                 }}
@@ -775,7 +775,7 @@ const KanbanPage: React.FC = () => {
                               </svg>
                               {fechaFormateada}
                               {pub.horaPublicacion && (
-                                <span style={{ marginLeft: '6px', color: 'var(--neon-cyan)', fontWeight: '700' }}>
+                                <span style={{ marginLeft: '6px', color: 'var(--accent)', fontWeight: '700' }}>
                                   ⏰ {pub.horaPublicacion}
                                 </span>
                               )}
@@ -792,7 +792,7 @@ const KanbanPage: React.FC = () => {
                                   style={{
                                     display: 'inline-flex',
                                     alignItems: 'center',
-                                    color: 'var(--neon-cyan)',
+                                    color: 'var(--accent)',
                                     transition: 'color 0.2s ease',
                                     cursor: 'pointer'
                                   }}
@@ -810,14 +810,14 @@ const KanbanPage: React.FC = () => {
                                     width: '20px',
                                     height: '20px',
                                     borderRadius: '50%',
-                                    background: 'linear-gradient(135deg, var(--cyber-blue) 0%, var(--neon-cyan) 100%)',
-                                    color: '#000000',
+                                    background: 'var(--accent-fill)',
+                                    color: 'var(--on-accent)',
                                     fontSize: '8px',
                                     fontWeight: '800',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                    boxShadow: '0 0 5px rgba(6, 182, 212, 0.4)'
+                                    boxShadow: 'none'
                                   }}
                                 >
                                   {pub.responsable.nombre.substring(0, 2).toUpperCase()}
